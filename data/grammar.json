@@ -1,0 +1,740 @@
+[
+ {
+  "id": "s3",
+  "title": "Le -s de la 3e personne",
+  "rule": "Au présent simple, avec he, she, it ou un nom singulier (the journalist, the document, the government), le verbe prend un -s. Après un modal (can, will, must), jamais de -s.",
+  "jury": "*the document talk about, *it depend of, *it can depends",
+  "items": [
+   {
+    "q": "The journalist ___ that the ban has failed.",
+    "options": [
+     "explain",
+     "explains",
+     "explaining"
+    ],
+    "answer": 1,
+    "why": "Un journaliste = he/she : explainS."
+   },
+   {
+    "q": "The document ___ about social media.",
+    "options": [
+     "talk",
+     "talks",
+     "is talk"
+    ],
+    "answer": 1,
+    "why": "The document = it : talkS."
+   },
+   {
+    "q": "It ___ on the government.",
+    "options": [
+     "depends",
+     "depend",
+     "depends of"
+    ],
+    "answer": 0,
+    "why": "It dependS ON."
+   },
+   {
+    "q": "This law can ___ young people.",
+    "options": [
+     "protects",
+     "protect",
+     "to protect"
+    ],
+    "answer": 1,
+    "why": "Après can : base verbale, sans -s ni to."
+   },
+   {
+    "q": "Everyone ___ a smartphone nowadays.",
+    "options": [
+     "have",
+     "has",
+     "having"
+    ],
+    "answer": 1,
+    "why": "Everyone est singulier : hAS."
+   },
+   {
+    "q": "The figures ___ striking.",
+    "options": [
+     "is",
+     "are",
+     "be"
+    ],
+    "answer": 1,
+    "why": "The figures est pluriel : are."
+   },
+   {
+    "q": "Nobody really ___ what will happen.",
+    "options": [
+     "know",
+     "knows",
+     "knowing"
+    ],
+    "answer": 1,
+    "why": "Nobody est singulier : knowS."
+   },
+   {
+    "q": "The government ___ to cut emissions by 2030.",
+    "options": [
+     "want",
+     "wants",
+     "wanting"
+    ],
+    "answer": 1,
+    "why": "The government (au singulier) : wantS."
+   }
+  ]
+ },
+ {
+  "id": "since",
+  "title": "Since, for et ago",
+  "rule": "Since + point de départ (since 2020, since the pandemic). For + durée (for ten years). Ago + durée, avec le prétérit (ten years ago). Avec since et for, on emploie le present perfect : I have lived here for ten years.",
+  "jury": "*since 60 years ago, *since few years, *I live here since 2020",
+  "items": [
+   {
+    "q": "Teenagers ___ social media for over a decade.",
+    "options": [
+     "use",
+     "have used",
+     "used"
+    ],
+    "answer": 1,
+    "why": "Durée qui continue : present perfect."
+   },
+   {
+    "q": "Prices have risen ___ 2021.",
+    "options": [
+     "since",
+     "for",
+     "ago"
+    ],
+    "answer": 0,
+    "why": "2021 = point de départ : since."
+   },
+   {
+    "q": "The law was passed three years ___.",
+    "options": [
+     "since",
+     "for",
+     "ago"
+    ],
+    "answer": 2,
+    "why": "Ago + prétérit."
+   },
+   {
+    "q": "Night trains have been popular again ___ a few years.",
+    "options": [
+     "since",
+     "for",
+     "ago"
+    ],
+    "answer": 1,
+    "why": "A few years = durée : for."
+   },
+   {
+    "q": "Choisis la bonne phrase :",
+    "options": [
+     "It has existed since sixty years.",
+     "It has existed for sixty years.",
+     "It exists since sixty years ago."
+    ],
+    "answer": 1,
+    "why": "Durée = for, avec le present perfect."
+   },
+   {
+    "q": "___ the pandemic, many people have worked from home.",
+    "options": [
+     "Since",
+     "For",
+     "Ago"
+    ],
+    "answer": 0,
+    "why": "The pandemic = point de départ."
+   }
+  ]
+ },
+ {
+  "id": "prep",
+  "title": "Les prépositions des verbes et adjectifs",
+  "rule": "À apprendre par cœur : depend on, focus on, rely on, responsible for, aware of, interested in, listen to, deal with, according to, the reason for, an increase in.",
+  "jury": "*it depends of, *responsible of, *listen music",
+  "items": [
+   {
+    "q": "It all depends ___ the price.",
+    "options": [
+     "of",
+     "on",
+     "from"
+    ],
+    "answer": 1,
+    "why": "Depend ON."
+   },
+   {
+    "q": "Who is responsible ___ this decision?",
+    "options": [
+     "of",
+     "for",
+     "about"
+    ],
+    "answer": 1,
+    "why": "Responsible FOR."
+   },
+   {
+    "q": "Young people listen ___ podcasts.",
+    "options": [
+     "Ø",
+     "to",
+     "at"
+    ],
+    "answer": 1,
+    "why": "Listen TO something."
+   },
+   {
+    "q": "The report focuses ___ young drivers.",
+    "options": [
+     "on",
+     "in",
+     "at"
+    ],
+    "answer": 0,
+    "why": "Focus ON."
+   },
+   {
+    "q": "People are more aware ___ the risks.",
+    "options": [
+     "about",
+     "of",
+     "on"
+    ],
+    "answer": 1,
+    "why": "Aware OF."
+   },
+   {
+    "q": "There has been a sharp increase ___ prices.",
+    "options": [
+     "of",
+     "in",
+     "on"
+    ],
+    "answer": 1,
+    "why": "An increase IN."
+   },
+   {
+    "q": "___ the journalist, the plan failed.",
+    "options": [
+     "According",
+     "According to",
+     "Following of"
+    ],
+    "answer": 1,
+    "why": "According TO."
+   },
+   {
+    "q": "Governments must deal ___ the crisis.",
+    "options": [
+     "about",
+     "with",
+     "of"
+    ],
+    "answer": 1,
+    "why": "Deal WITH."
+   }
+  ]
+ },
+ {
+  "id": "uncount",
+  "title": "Les indénombrables",
+  "rule": "Information, advice, research, evidence, progress, news, equipment, knowledge sont indénombrables : pas de -s, pas de a, verbe au singulier. Pour compter : a piece of information, a piece of advice.",
+  "jury": "*informations, *an advice, *researches, *the news are",
+  "items": [
+   {
+    "q": "The document gives us a lot of ___.",
+    "options": [
+     "informations",
+     "information",
+     "an information"
+    ],
+    "answer": 1,
+    "why": "Information ne prend jamais de s."
+   },
+   {
+    "q": "She gave me some useful ___.",
+    "options": [
+     "advices",
+     "advice",
+     "an advice"
+    ],
+    "answer": 1,
+    "why": "Advice est indénombrable."
+   },
+   {
+    "q": "The news ___ not good.",
+    "options": [
+     "are",
+     "is",
+     "were"
+    ],
+    "answer": 1,
+    "why": "News est singulier, malgré le s."
+   },
+   {
+    "q": "Scientists have carried out a lot of ___.",
+    "options": [
+     "researches",
+     "research",
+     "a research"
+    ],
+    "answer": 1,
+    "why": "Research est indénombrable."
+   },
+   {
+    "q": "There is no ___ that it works.",
+    "options": [
+     "evidences",
+     "evidence",
+     "an evidence"
+    ],
+    "answer": 1,
+    "why": "Evidence est indénombrable."
+   },
+   {
+    "q": "We have made a lot of ___.",
+    "options": [
+     "progress",
+     "progresses",
+     "a progress"
+    ],
+    "answer": 0,
+    "why": "Progress est indénombrable."
+   }
+  ]
+ },
+ {
+  "id": "questions",
+  "title": "Les questions et l'inversion",
+  "rule": "Question = auxiliaire + sujet + verbe : What do people use? Why does it matter? Après « To what extent », on fait aussi l'inversion dans une vraie question : To what extent does this law work? Dans une question indirecte, pas d'inversion : I wonder why it matters.",
+  "jury": "*What do people are using?, *to what extend it works?, *Is sleeper trains the future?",
+  "items": [
+   {
+    "q": "To what extent ___ protect teenagers?",
+    "options": [
+     "this ban can",
+     "can this ban",
+     "this ban does"
+    ],
+    "answer": 1,
+    "why": "Inversion : can this ban."
+   },
+   {
+    "q": "What ___ people use most?",
+    "options": [
+     "do",
+     "are",
+     "does"
+    ],
+    "answer": 0,
+    "why": "People est pluriel : do."
+   },
+   {
+    "q": "Why ___ the government changed its mind?",
+    "options": [
+     "has",
+     "have",
+     "did"
+    ],
+    "answer": 0,
+    "why": "The government : has."
+   },
+   {
+    "q": "___ night trains the future of travel?",
+    "options": [
+     "Is",
+     "Are",
+     "Do"
+    ],
+    "answer": 1,
+    "why": "Night trains est pluriel : are."
+   },
+   {
+    "q": "Choisis la bonne question indirecte :",
+    "options": [
+     "I wonder why does it matter.",
+     "I wonder why it matters.",
+     "I wonder why it does matter?"
+    ],
+    "answer": 1,
+    "why": "Question indirecte : sujet + verbe, sans inversion."
+   },
+   {
+    "q": "Choisis la bonne phrase :",
+    "options": [
+     "To what extend is it fair?",
+     "To what extent is it fair?",
+     "To what extent it is fair?"
+    ],
+    "answer": 1,
+    "why": "extenT, et inversion : is it."
+   }
+  ]
+ },
+ {
+  "id": "articles",
+  "title": "Les articles",
+  "rule": "Pas d'article pour une idée générale : Ø technology, Ø young people, Ø society, Ø climate change. The pour quelque chose de précis : the young people interviewed in the report. The devant the UK, the US ; pas d'article devant France, Britain ou NASA.",
+  "jury": "*the Nasa, *The technology changes our lives, *every articles",
+  "items": [
+   {
+    "q": "___ technology is changing our lives.",
+    "options": [
+     "The",
+     "Ø",
+     "A"
+    ],
+    "answer": 1,
+    "why": "Idée générale : pas d'article."
+   },
+   {
+    "q": "He works for ___ NASA.",
+    "options": [
+     "the",
+     "Ø",
+     "a"
+    ],
+    "answer": 1,
+    "why": "NASA, sans article."
+   },
+   {
+    "q": "Many people in ___ UK voted for Brexit.",
+    "options": [
+     "Ø",
+     "the",
+     "a"
+    ],
+    "answer": 1,
+    "why": "The UK, the US."
+   },
+   {
+    "q": "___ young people interviewed in the report disagree.",
+    "options": [
+     "Ø",
+     "The",
+     "A"
+    ],
+    "answer": 1,
+    "why": "Des jeunes précis (ceux du reportage) : the."
+   },
+   {
+    "q": "Choisis la bonne phrase :",
+    "options": [
+     "Every articles mention it.",
+     "Every article mentions it.",
+     "Every article mention it."
+    ],
+    "answer": 1,
+    "why": "Every + singulier, et verbe en -s."
+   }
+  ]
+ },
+ {
+  "id": "perfect",
+  "title": "Present perfect ou prétérit",
+  "rule": "Prétérit pour un moment passé daté et terminé : In 2016, the UK voted to leave. Present perfect pour un bilan ou ce qui dure jusqu'à maintenant : Prices have doubled since 2020. Jamais de present perfect avec une date passée précise ou ago.",
+  "jury": "*In 2016 the UK has voted, *It has started two years ago",
+  "items": [
+   {
+    "q": "In 2025, Australia ___ social media for under-16s.",
+    "options": [
+     "has banned",
+     "banned",
+     "bans"
+    ],
+    "answer": 1,
+    "why": "Date passée : prétérit."
+   },
+   {
+    "q": "Since then, many countries ___ the same path.",
+    "options": [
+     "followed",
+     "have followed",
+     "follow"
+    ],
+    "answer": 1,
+    "why": "Since then : present perfect."
+   },
+   {
+    "q": "The project ___ two years ago.",
+    "options": [
+     "has started",
+     "started",
+     "starts"
+    ],
+    "answer": 1,
+    "why": "Ago : prétérit."
+   },
+   {
+    "q": "Prices ___ by 50% over the last decade.",
+    "options": [
+     "rose",
+     "have risen",
+     "raised"
+    ],
+    "answer": 1,
+    "why": "Over the last decade (jusqu'à maintenant) : present perfect, et rise (sans complément)."
+   },
+   {
+    "q": "I ___ this document before.",
+    "options": [
+     "never heard",
+     "have never heard",
+     "never hear"
+    ],
+    "answer": 1,
+    "why": "Expérience, sans date : present perfect."
+   }
+  ]
+ },
+ {
+  "id": "modaux",
+  "title": "Les modaux et la base verbale",
+  "rule": "Can, could, will, would, should, must, may, might + base verbale : sans to, sans -s, sans -ed. Will to go et can found sont faux. Pour le futur : will + base verbale, ou be going to.",
+  "jury": "*I will to go, *it can depends, *can found",
+  "items": [
+   {
+    "q": "Young people can ___ a job more easily.",
+    "options": [
+     "found",
+     "find",
+     "to find"
+    ],
+    "answer": 1,
+    "why": "Can + base verbale."
+   },
+   {
+    "q": "This might ___ the situation.",
+    "options": [
+     "changes",
+     "change",
+     "to change"
+    ],
+    "answer": 1,
+    "why": "Might + base verbale."
+   },
+   {
+    "q": "I will ___ about two points.",
+    "options": [
+     "to talk",
+     "talk",
+     "talking"
+    ],
+    "answer": 1,
+    "why": "Will + base verbale."
+   },
+   {
+    "q": "Governments should ___ more.",
+    "options": [
+     "do",
+     "to do",
+     "did"
+    ],
+    "answer": 0,
+    "why": "Should + base verbale."
+   },
+   {
+    "q": "Choisis la bonne phrase :",
+    "options": [
+     "It can depends on the price.",
+     "It can depend on the price.",
+     "It cans depend on the price."
+    ],
+    "answer": 1,
+    "why": "Pas de -s après un modal, et jamais sur le modal."
+   }
+  ]
+ },
+ {
+  "id": "gerund",
+  "title": "Gérondif ou infinitif",
+  "rule": "Verbe + -ing après : avoid, enjoy, stop, keep, consider, look forward to, be used to, et après une préposition (by doing, instead of doing). Verbe + to après : want, decide, plan, refuse, manage, need, hope.",
+  "jury": "*I look forward to hear, *They decided banning",
+  "items": [
+   {
+    "q": "I look forward to ___ your questions.",
+    "options": [
+     "hear",
+     "hearing",
+     "heard"
+    ],
+    "answer": 1,
+    "why": "Look forward TO + -ing (to est ici une préposition)."
+   },
+   {
+    "q": "The government decided ___ the scheme.",
+    "options": [
+     "scrapping",
+     "to scrap",
+     "scrap"
+    ],
+    "answer": 1,
+    "why": "Decide + to."
+   },
+   {
+    "q": "People should avoid ___ too much time online.",
+    "options": [
+     "to spend",
+     "spending",
+     "spend"
+    ],
+    "answer": 1,
+    "why": "Avoid + -ing."
+   },
+   {
+    "q": "We can save energy by ___ the train.",
+    "options": [
+     "take",
+     "taking",
+     "to take"
+    ],
+    "answer": 1,
+    "why": "Préposition + -ing."
+   },
+   {
+    "q": "Many companies refuse ___ more.",
+    "options": [
+     "paying",
+     "to pay",
+     "pay"
+    ],
+    "answer": 1,
+    "why": "Refuse + to."
+   },
+   {
+    "q": "I'm not used to ___ in public.",
+    "options": [
+     "speak",
+     "speaking",
+     "spoke"
+    ],
+    "answer": 1,
+    "why": "Be used to + -ing."
+   }
+  ]
+ },
+ {
+  "id": "comparatifs",
+  "title": "Comparatifs et évolutions",
+  "rule": "Court : cheaper, faster. Long : more expensive, more efficient. De plus en plus : more and more people, cheaper and cheaper. Plus… plus : the more we scroll, the less we sleep. Aussi… que : as cheap as.",
+  "jury": "*more cheap, *the more we scroll, less we sleep",
+  "items": [
+   {
+    "q": "Trains are ___ than planes for short trips.",
+    "options": [
+     "more cheap",
+     "cheaper",
+     "more cheaper"
+    ],
+    "answer": 1,
+    "why": "Adjectif court : cheaper."
+   },
+   {
+    "q": "___ people work from home.",
+    "options": [
+     "More and more",
+     "Most and most",
+     "Always more"
+    ],
+    "answer": 0,
+    "why": "De plus en plus : more and more."
+   },
+   {
+    "q": "The more we scroll, ___ we sleep.",
+    "options": [
+     "less",
+     "the less",
+     "the fewer"
+    ],
+    "answer": 1,
+    "why": "The more…, the less…"
+   },
+   {
+    "q": "Electric cars are becoming ___ affordable.",
+    "options": [
+     "more and more",
+     "most",
+     "the more"
+    ],
+    "answer": 0,
+    "why": "More and more + adjectif long."
+   },
+   {
+    "q": "Night trains are not as fast ___ planes.",
+    "options": [
+     "than",
+     "as",
+     "that"
+    ],
+    "answer": 1,
+    "why": "As… as."
+   }
+  ]
+ },
+ {
+  "id": "makedo",
+  "title": "Make ou do, say ou tell",
+  "rule": "Make = fabriquer ou provoquer : make a decision, make money, make progress, make a mistake. Do = une activité, un travail : do research, do homework, do one's best, do harm. Say something ; tell someone something.",
+  "jury": "*do a decision, *make research, *he said me",
+  "items": [
+   {
+    "q": "The government has to ___ a decision.",
+    "options": [
+     "do",
+     "make",
+     "take part"
+    ],
+    "answer": 1,
+    "why": "Make a decision."
+   },
+   {
+    "q": "Scientists ___ research on this topic.",
+    "options": [
+     "make",
+     "do",
+     "say"
+    ],
+    "answer": 1,
+    "why": "Do research."
+   },
+   {
+    "q": "Social media can ___ harm to teenagers.",
+    "options": [
+     "make",
+     "do",
+     "give"
+    ],
+    "answer": 1,
+    "why": "Do harm."
+   },
+   {
+    "q": "He ___ us that the plan had failed.",
+    "options": [
+     "said",
+     "told",
+     "said to"
+    ],
+    "answer": 1,
+    "why": "Tell + personne."
+   },
+   {
+    "q": "We have ___ a lot of progress.",
+    "options": [
+     "done",
+     "made",
+     "did"
+    ],
+    "answer": 1,
+    "why": "Make progress."
+   }
+  ]
+ }
+]

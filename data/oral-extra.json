@@ -1,0 +1,605 @@
+{
+ "paliers": [
+  {
+   "n": 1,
+   "t": "Compte rendu libre",
+   "do": "Écoutes + 4 cases, sans limite de temps. Tu enregistres le compte rendu, puis la transition et la phrase de problématique. Pas de commentaire.",
+   "prep": 0,
+   "prepTxt": "sans limite (le chrono compte ton temps)",
+   "talk": [
+    180,
+    240
+   ],
+   "talkTxt": "3 à 4 min",
+   "ok": "tu as enregistré avant de regarder, et parlé au moins 2 min 30",
+   "min": 150,
+   "com": 0
+  },
+  {
+   "n": 2,
+   "t": "Compte rendu chrono",
+   "do": "La même chose, mais en 12 min de préparation.",
+   "prep": 720,
+   "prepTxt": "12 min",
+   "talk": [
+    180,
+    240
+   ],
+   "talkTxt": "3 à 4 min",
+   "ok": "compte rendu en 3 blocs, au moins 2 min 30 de parole",
+   "min": 150,
+   "com": 0
+  },
+  {
+   "n": 3,
+   "t": "Commentaire mini",
+   "do": "15 min de préparation. Compte rendu, puis un commentaire à un seul axe (axe I + conclusion).",
+   "prep": 900,
+   "prepTxt": "15 min",
+   "talk": [
+    360,
+    420
+   ],
+   "talkTxt": "6 à 7 min",
+   "ok": "au moins 5 min 30 de parole sans t’arrêter",
+   "min": 330,
+   "com": 1
+  },
+  {
+   "n": 4,
+   "t": "Oral complet",
+   "do": "Les vraies conditions : 20 min de préparation, compte rendu et commentaire à 2 axes.",
+   "prep": 1200,
+   "prepTxt": "20 min",
+   "talk": [
+    480,
+    720
+   ],
+   "talkTxt": "8 à 12 min (vise 10)",
+   "ok": "entre 8 et 12 min de parole",
+   "min": 480,
+   "com": 2
+  },
+  {
+   "n": 5,
+   "t": "Oral blanc avec entretien",
+   "do": "Comme le palier 4, puis les questions d’entretien de l’appli ou avec moi dans le fil.",
+   "prep": 1200,
+   "prepTxt": "20 min",
+   "talk": [
+    480,
+    720
+   ],
+   "talkTxt": "8 à 12 min, puis entretien",
+   "ok": "entre 8 et 12 min de parole",
+   "min": 480,
+   "com": 2
+  }
+ ],
+ "interview": {
+  "tech": [
+   "Do you think artificial intelligence will make engineers less useful?",
+   "Should there be limits on scientific research, even if it could save lives?",
+   "Would you trust a self-driving car with your life? Why or why not?",
+   "Who should be held responsible when an algorithm makes a mistake?",
+   "Is technology making us more free or more dependent?",
+   "Would you accept a brain implant if it made you smarter?"
+  ],
+  "social": [
+   "How much time do you spend on social media, and has it changed you?",
+   "Should social media be banned for children under fifteen, as France has decided?",
+   "Can a ban on TikTok really protect young people?",
+   "Do social networks make democracy stronger or weaker?",
+   "Is it the parents' job or the state's job to protect teenagers online?"
+  ],
+  "climat": [
+   "As a future engineer, what can you personally do for the climate?",
+   "Is it fair to ask ordinary people to pay for the energy transition?",
+   "Would you give up flying to reduce your carbon footprint?",
+   "Is civil disobedience acceptable to fight climate change?",
+   "Can technology alone solve the climate crisis?",
+   "Should big cars like SUVs be banned from city centres?"
+  ],
+  "usa": [
+   "Why is the United States so divided today?",
+   "Should Europe still see the United States as a model?",
+   "Why is gun control so difficult in America?",
+   "What does the return of Donald Trump tell us about democracy?",
+   "Can celebrities really influence how people vote?"
+  ],
+  "uk": [
+   "Has Brexit been a success or a failure, in your opinion?",
+   "Does the British monarchy still make sense today?",
+   "What do France and the United Kingdom have in common?",
+   "Why do you think populist parties like Reform UK are growing?",
+   "Should school meals be free for every child?"
+  ],
+  "societe": [
+   "Would you like to work from home as an engineer?",
+   "Is a four-day week a good idea for France?",
+   "Should the state tell people what to eat?",
+   "Is there a growing gap between young men and young women?",
+   "What makes a good job, in your opinion?",
+   "Is meritocracy a myth?"
+  ],
+  "espace": [
+   "Is space exploration worth the money?",
+   "Should space be left to private companies like SpaceX?",
+   "Would you like to go to Mars? Why?",
+   "What can space research bring to everyday life on Earth?"
+  ],
+  "general": [
+   "Could you tell us why you chose this answer?",
+   "Can you give us a concrete example from France?",
+   "What is the most important point of the document, in your opinion?",
+   "Do you agree with the journalist? Why?",
+   "How do you think the situation will evolve in the next ten years?",
+   "You mentioned the risks. Can you see any advantages?"
+  ]
+ },
+ "phono": {
+  "stress": {
+   "label": "Accent de mot",
+   "note": "La syllabe soulignée porte l’accent. Les rapports citent climate, pesticide et migrants.",
+   "items": [
+    {
+     "display": "CLI|mate",
+     "say": "climate"
+    },
+    {
+     "display": "PES|ticide",
+     "say": "pesticide"
+    },
+    {
+     "display": "MI|grants",
+     "say": "migrants"
+    },
+    {
+     "display": "e|CON|omy",
+     "say": "economy"
+    },
+    {
+     "display": "eco|NOM|ic",
+     "say": "economic"
+    },
+    {
+     "display": "tech|NOL|ogy",
+     "say": "technology"
+    },
+    {
+     "display": "en|VI|ronment",
+     "say": "environment"
+    },
+    {
+     "display": "de|VEL|opment",
+     "say": "development"
+    },
+    {
+     "display": "PHO|tograph",
+     "say": "photograph"
+    },
+    {
+     "display": "pho|TOG|raphy",
+     "say": "photography"
+    },
+    {
+     "display": "po|LIT|ical",
+     "say": "political"
+    },
+    {
+     "display": "POL|itics",
+     "say": "politics"
+    },
+    {
+     "display": "de|MOC|racy",
+     "say": "democracy"
+    },
+    {
+     "display": "a|NAL|ysis",
+     "say": "analysis"
+    },
+    {
+     "display": "CAT|egory",
+     "say": "category"
+    },
+    {
+     "display": "IN|dustry",
+     "say": "industry"
+    },
+    {
+     "display": "CON|sequence",
+     "say": "consequence"
+    },
+    {
+     "display": "com|PAR|ison",
+     "say": "comparison"
+    },
+    {
+     "display": "in|TER|pret",
+     "say": "interpret"
+    },
+    {
+     "display": "de|TER|mine",
+     "say": "determine"
+    },
+    {
+     "display": "VEG|etable",
+     "say": "vegetable"
+    },
+    {
+     "display": "COM|fortable",
+     "say": "comfortable"
+    },
+    {
+     "display": "IN|teresting",
+     "say": "interesting"
+    },
+    {
+     "display": "Eu|ro|PE|an",
+     "say": "European"
+    },
+    {
+     "display": "ho|TEL",
+     "say": "hotel"
+    },
+    {
+     "display": "e|VENT",
+     "say": "event"
+    },
+    {
+     "display": "per|CENT",
+     "say": "percent"
+    },
+    {
+     "display": "ca|NAL",
+     "say": "canal"
+    },
+    {
+     "display": "a|DULT / AD|ult",
+     "say": "adult"
+    },
+    {
+     "display": "PRES|ent (n.) / pre|SENT (v.)",
+     "say": "present, present"
+    },
+    {
+     "display": "IN|crease (n.) / in|CREASE (v.)",
+     "say": "increase, increase"
+    },
+    {
+     "display": "REC|ord (n.) / re|CORD (v.)",
+     "say": "record, record"
+    },
+    {
+     "display": "SUS|pect (n.) / sus|PECT (v.)",
+     "say": "suspect, suspect"
+    }
+   ]
+  },
+  "ed": {
+   "label": "-ed final",
+   "note": "/t/ après un son sourd, /d/ après un son sonore, /ɪd/ seulement après t ou d.",
+   "items": [
+    {
+     "display": "work<u>ed</u> /t/",
+     "say": "worked"
+    },
+    {
+     "display": "ban<u>ned</u> /d/",
+     "say": "banned"
+    },
+    {
+     "display": "reduc<u>ed</u> /t/",
+     "say": "reduced"
+    },
+    {
+     "display": "increas<u>ed</u> /t/",
+     "say": "increased"
+    },
+    {
+     "display": "allow<u>ed</u> /d/",
+     "say": "allowed"
+    },
+    {
+     "display": "want<u>ed</u> /ɪd/",
+     "say": "wanted"
+    },
+    {
+     "display": "decid<u>ed</u> /ɪd/",
+     "say": "decided"
+    },
+    {
+     "display": "launch<u>ed</u> /t/",
+     "say": "launched"
+    },
+    {
+     "display": "develop<u>ed</u> /t/",
+     "say": "developed"
+    },
+    {
+     "display": "caus<u>ed</u> /d/",
+     "say": "caused"
+    },
+    {
+     "display": "adopt<u>ed</u> /ɪd/",
+     "say": "adopted"
+    },
+    {
+     "display": "fail<u>ed</u> /d/",
+     "say": "failed"
+    }
+   ]
+  },
+  "th": {
+   "label": "TH",
+   "note": "Langue entre les dents. « I think », pas « I sink ».",
+   "items": [
+    {
+     "display": "<u>th</u>ink / sink",
+     "say": "think. sink"
+    },
+    {
+     "display": "<u>th</u>ree / free",
+     "say": "three. free"
+    },
+    {
+     "display": "<u>th</u>ought / sought",
+     "say": "thought. sought"
+    },
+    {
+     "display": "heal<u>th</u>",
+     "say": "health"
+    },
+    {
+     "display": "grow<u>th</u>",
+     "say": "growth"
+    },
+    {
+     "display": "<u>th</u>ese / <u>th</u>ose",
+     "say": "these. those"
+    },
+    {
+     "display": "wi<u>th</u>out",
+     "say": "without"
+    },
+    {
+     "display": "al<u>th</u>ough",
+     "say": "although"
+    },
+    {
+     "display": "mon<u>th</u>s",
+     "say": "months"
+    },
+    {
+     "display": "clo<u>th</u>es",
+     "say": "clothes"
+    }
+   ]
+  },
+  "h": {
+   "label": "H",
+   "note": "Le H se souffle. Sans lui, « heat » devient « eat ».",
+   "items": [
+    {
+     "display": "<u>h</u>eat / eat",
+     "say": "heat. eat"
+    },
+    {
+     "display": "<u>h</u>air / air",
+     "say": "hair. air"
+    },
+    {
+     "display": "<u>h</u>ate / eight",
+     "say": "hate. eight"
+    },
+    {
+     "display": "<u>h</u>istory",
+     "say": "history"
+    },
+    {
+     "display": "<u>h</u>uman",
+     "say": "human"
+    },
+    {
+     "display": "be<u>h</u>aviour",
+     "say": "behaviour"
+    },
+    {
+     "display": "<u>h</u>ow<u>h</u>ever",
+     "say": "however"
+    },
+    {
+     "display": "<u>h</u>ospital",
+     "say": "hospital"
+    }
+   ]
+  },
+  "s": {
+   "label": "-s final",
+   "note": "Le -s se prononce toujours : /s/, /z/ ou /ɪz/.",
+   "items": [
+    {
+     "display": "cost<u>s</u> /s/",
+     "say": "costs"
+    },
+    {
+     "display": "country<u>’s</u> /z/",
+     "say": "country’s"
+    },
+    {
+     "display": "chang<u>es</u> /ɪz/",
+     "say": "changes"
+    },
+    {
+     "display": "it depend<u>s</u> on /z/",
+     "say": "it depends on"
+    },
+    {
+     "display": "the document talk<u>s</u> about /s/",
+     "say": "the document talks about"
+    },
+    {
+     "display": "the speaker say<u>s</u> /z/",
+     "say": "the speaker says"
+    },
+    {
+     "display": "issu<u>es</u> /z/",
+     "say": "issues"
+    },
+    {
+     "display": "risk<u>s</u> /s/",
+     "say": "risks"
+    }
+   ]
+  }
+ },
+ "gabaritCR": [
+  {
+   "label": "Intro",
+   "text": "The document is a radio report about [subject]. It focuses on [the main question]. The journalist’s aim is to show that…"
+  },
+  {
+   "label": "Bloc 1 · les faits",
+   "text": "First, the journalist explains that… According to [name], … The figures are striking: …"
+  },
+  {
+   "label": "Bloc 2 · l’autre avis",
+   "text": "However, not everyone agrees. [Name], who represents…, argues that…"
+  },
+  {
+   "label": "Bloc 3 · l’enjeu",
+   "text": "Finally, the document raises the question of…"
+  },
+  {
+   "label": "Transition",
+   "text": "Now that I have summed up the document, I would like to step back and comment on it."
+  }
+ ],
+ "demoSteps": [
+  {
+   "t": "Écoute 1 : je ne note rien",
+   "th": "Je cherche juste de quoi ça parle : des trains pleins partout en Europe, de nouvelles lignes, des patrons du rail qui s'expriment. C'est un article d'information, pas une polémique."
+  },
+  {
+   "t": "Écoutes 2 et 3 : je remplis mes 4 cases",
+   "th": "Des mots-clés, jamais de phrases. Les chiffres et les noms à la 3e écoute. Je sépare bien ce qui pousse dans le bon sens (POUR) de ce qui coince (CONTRE).",
+   "c": {
+    "qui": [
+     "trains pleins en Europe",
+     "nouvelles lignes",
+     "Mazzola, lobby du rail",
+     "Eurostar"
+    ],
+    "faits": [
+     "+50 % de voyageurs 2021-2022",
+     "Paris-Genève : 63 € en train, 148 € en avion",
+     "Eurostar : 30 M de passagers en 2030"
+    ],
+    "pour": [
+     "climat",
+     "prix du train",
+     "forte demande"
+    ],
+    "contre": [
+     "gares saturées",
+     "des années de travaux",
+     "monopole d'Eurostar"
+    ]
+   }
+  },
+  {
+   "t": "Je choisis mon plan en 10 secondes",
+   "th": "Quelqu'un décide quelque chose ? Non. Quelqu'un attaque ou défend une position ? Non. Une nouvelle technologie ? Non. Donc plan Tendance : I. ce que ça révèle, II. les conséquences.",
+   "p": {
+    "type": "Plan Tendance"
+   }
+  },
+  {
+   "t": "La problématique est déjà écrite",
+   "th": "Je prends la phrase du plan Tendance et je remplace seulement la tendance. C'est une vraie question ouverte, pas un oui ou non.",
+   "p": {
+    "prob": "What does Europe's rail renaissance reveal about our society, and what consequences might it have?"
+   }
+  },
+  {
+   "t": "Partie I : pourquoi maintenant ?",
+   "th": "Je prends un fait de ma case POUR : les voyageurs choisissent le train pour le climat. Si je le répète tel quel, je résume. Alors je me demande : pourquoi ça arrive maintenant, et pas il y a 20 ans ? Je cherche mes « parce que » avec les 5 filtres.",
+   "f": {
+    "state": "scan"
+   }
+  },
+  {
+   "t": "Je passe la grille PESTE",
+   "th": "Politique : oui, les États investissent, ça parle du rôle de l'État. Économie : le prix est déjà dans le document, risque de résumé. Société : possible, mais pas d'exemple fort. Technologie : rien. Écologie : oui, et j'ai plein d'exemples. Je garde Écologie et Politique : mes 2 étages.",
+   "f": {
+    "state": "pick"
+   }
+  },
+  {
+   "t": "Partie I, étage 1 : filtre Écologie",
+   "th": "Une phrase tremplin tirée du document, puis MON idée, plus large que le train. Où ailleurs ? Dans ma vie : Vinted. Dans le monde : Greta Thunberg.",
+   "p": {
+    "i1": {
+     "k": "Écologie",
+     "tr": "As the document shows, travellers choose the train for the climate.",
+     "id": "L'écologie devient un critère de consommation, bien au-delà du train.",
+     "ex": "La « honte de prendre l'avion » lancée autour de Greta Thunberg ; le succès de la seconde main avec Vinted."
+    }
+   }
+  },
+  {
+   "t": "Partie I, étage 2 : filtre Politique",
+   "th": "Tremplin : le document cite des investissements en Allemagne et en France. Mon idée : l'État revient dans les transports. Où ailleurs ? L'Allemagne, puis un exemple anglophone, le Royaume-Uni.",
+   "p": {
+    "i2": {
+     "k": "Politique",
+     "tr": "The document mentions major public investment in Germany and France.",
+     "id": "Le retour de l'État dans les transports.",
+     "ex": "L'abonnement allemand à 49 € par mois (2023) ; le Royaume-Uni renationalise ses chemins de fer depuis 2025."
+    }
+   }
+  },
+  {
+   "t": "Partie II : mes 3 questions",
+   "th": "Qui gagne, qui perd ? Oui, il y a des perdants. Quels risques ? Les prix qui montent, mais c'est proche de la première. Est-ce que ça va durer ? Oui, bonne question. Je garde la 1re et la 3e.",
+   "f": {
+    "state": "q"
+   }
+  },
+  {
+   "t": "Partie II, étage 1 : qui gagne, qui perd ?",
+   "th": "Tremplin : les trains sont pleins. Mon idée : tout le monde n'en profite pas. Où ailleurs ? En France, ceux qui n'ont pas de gare et dépendent de la voiture.",
+   "p": {
+    "ii1": {
+     "k": "Qui gagne, qui perd",
+     "tr": "Trains are full and demand exceeds supply.",
+     "id": "Les familles, pour qui le train coûte cher, et les zones rurales sans gare restent dépendantes de la voiture.",
+     "ex": "Les gilets jaunes, partis en 2018 d'une hausse de la taxe sur le carburant."
+    }
+   }
+  },
+  {
+   "t": "Partie II, étage 2 : est-ce que ça va durer ?",
+   "th": "Tremplin : le document dit que les nouvelles lignes prendront des années. Mon idée : ça ne durera que si l'État suit. Un exemple anglophone qui montre l'inverse, puis un européen.",
+   "p": {
+    "ii2": {
+     "k": "Est-ce que ça dure",
+     "tr": "The document warns that new lines will take years.",
+     "id": "La tendance ne durera que si les gouvernements investissent.",
+     "ex": "Le Royaume-Uni abandonne en 2023 la branche nord de HS2, jugée trop chère ; l'UE interdit les voitures neuves à essence et diesel en 2035."
+    }
+   }
+  },
+  {
+   "t": "La conclusion",
+   "th": "Je réponds à la problématique en une phrase, j'ouvre sur une question, et je signale clairement la fin, comme le demande le jury.",
+   "p": {
+    "c": "This renaissance reveals a real shift in values, but its future depends on political choices. The real question may be whether we are ready to pay for it. That's the end of my commentary."
+   }
+  },
+  {
+   "t": "Bilan : d'où vient chaque morceau ?",
+   "th": "Le document ne fournit que les 4 phrases tremplin. Les idées et tous les exemples (Vinted, Greta, l'abonnement allemand, les gilets jaunes, HS2, 2035) viennent de moi. C'est ça, un commentaire et pas un deuxième résumé. Temps de préparation : environ 6 minutes sur les 20."
+  }
+ ]
+}

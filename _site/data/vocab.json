@@ -1,0 +1,750 @@
+{
+ "boite": {
+  "title": "Boîte à outils du commentaire",
+  "icon": "wrench.and.screwdriver.fill",
+  "words": [
+   {
+    "en": "to point out",
+    "fr": "souligner (un fait)"
+   },
+   {
+    "en": "to highlight",
+    "fr": "mettre en avant"
+   },
+   {
+    "en": "to argue that",
+    "fr": "soutenir que"
+   },
+   {
+    "en": "to claim that",
+    "fr": "affirmer que"
+   },
+   {
+    "en": "to warn that",
+    "fr": "avertir que"
+   },
+   {
+    "en": "to deplore",
+    "fr": "déplorer"
+   },
+   {
+    "en": "to call for",
+    "fr": "réclamer"
+   },
+   {
+    "en": "to sum up",
+    "fr": "résumer"
+   },
+   {
+    "en": "a radio report",
+    "fr": "un reportage radio"
+   },
+   {
+    "en": "a speaker",
+    "fr": "un intervenant"
+   },
+   {
+    "en": "an expert in",
+    "fr": "un expert en"
+   },
+   {
+    "en": "a key issue",
+    "fr": "un enjeu clé"
+   },
+   {
+    "en": "to raise a question",
+    "fr": "soulever une question"
+   },
+   {
+    "en": "a trend",
+    "fr": "une tendance"
+   },
+   {
+    "en": "a turning point",
+    "fr": "un tournant"
+   },
+   {
+    "en": "a breakthrough",
+    "fr": "une avancée majeure"
+   },
+   {
+    "en": "on the one hand",
+    "fr": "d'une part"
+   },
+   {
+    "en": "on the other hand",
+    "fr": "d'autre part"
+   },
+   {
+    "en": "however",
+    "fr": "cependant"
+   },
+   {
+    "en": "whereas",
+    "fr": "alors que (opposition)"
+   },
+   {
+    "en": "moreover",
+    "fr": "de plus"
+   },
+   {
+    "en": "therefore",
+    "fr": "par conséquent"
+   },
+   {
+    "en": "as a result",
+    "fr": "en conséquence"
+   },
+   {
+    "en": "all the more since",
+    "fr": "d'autant plus que"
+   },
+   {
+    "en": "in other words",
+    "fr": "autrement dit"
+   },
+   {
+    "en": "for instance",
+    "fr": "par exemple"
+   },
+   {
+    "en": "all in all",
+    "fr": "tout bien considéré"
+   }
+  ]
+ },
+ "pieges": {
+  "title": "Mots pièges du jury",
+  "icon": "exclamationmark.triangle.fill",
+  "words": [
+   {
+    "en": "currently",
+    "fr": "actuellement (pas *actually)"
+   },
+   {
+    "en": "actually",
+    "fr": "en fait"
+   },
+   {
+    "en": "training",
+    "fr": "la formation (pas *formation)"
+   },
+   {
+    "en": "information (indénombrable)",
+    "fr": "des informations (pas *informations)"
+   },
+   {
+    "en": "advice (indénombrable)",
+    "fr": "des conseils"
+   },
+   {
+    "en": "research (indénombrable)",
+    "fr": "des recherches"
+   },
+   {
+    "en": "scientists",
+    "fr": "des scientifiques (pas *scientifics)"
+   },
+   {
+    "en": "criticism",
+    "fr": "la critique (pas *critics)"
+   },
+   {
+    "en": "critics",
+    "fr": "les critiques (les personnes)"
+   },
+   {
+    "en": "economic",
+    "fr": "économique (lié à l'économie)"
+   },
+   {
+    "en": "economical",
+    "fr": "économe, bon marché"
+   },
+   {
+    "en": "people",
+    "fr": "les gens (pas *persons)"
+   },
+   {
+    "en": "politicians",
+    "fr": "les hommes politiques (pas *politicals)"
+   },
+   {
+    "en": "social media (sans s)",
+    "fr": "les réseaux sociaux"
+   },
+   {
+    "en": "an issue",
+    "fr": "un problème, un enjeu (pas *a problematic)"
+   },
+   {
+    "en": "to raise awareness",
+    "fr": "sensibiliser (pas *sensibilisate)"
+   },
+   {
+    "en": "to depend on",
+    "fr": "dépendre de (pas *of)"
+   },
+   {
+    "en": "responsible for",
+    "fr": "responsable de (pas *of)"
+   },
+   {
+    "en": "a graph",
+    "fr": "un graphique (pas *a graphic)"
+   },
+   {
+    "en": "a photograph",
+    "fr": "une photo (pas *a photography)"
+   },
+   {
+    "en": "to rise / rose / risen",
+    "fr": "augmenter (sans complément)"
+   },
+   {
+    "en": "to raise / raised",
+    "fr": "augmenter quelque chose, lever"
+   },
+   {
+    "en": "the future",
+    "fr": "le futur (pas *futur)"
+   },
+   {
+    "en": "NASA (sans the)",
+    "fr": "la NASA"
+   }
+  ]
+ },
+ "tech": {
+  "title": "IA et technologie",
+  "icon": "cpu",
+  "words": [
+   {
+    "en": "artificial intelligence",
+    "fr": "l'intelligence artificielle"
+   },
+   {
+    "en": "an algorithm",
+    "fr": "un algorithme"
+   },
+   {
+    "en": "a chatbot",
+    "fr": "un agent conversationnel"
+   },
+   {
+    "en": "to automate",
+    "fr": "automatiser"
+   },
+   {
+    "en": "a breakthrough",
+    "fr": "une percée"
+   },
+   {
+    "en": "data",
+    "fr": "les données"
+   },
+   {
+    "en": "privacy",
+    "fr": "la vie privée"
+   },
+   {
+    "en": "surveillance",
+    "fr": "la surveillance"
+   },
+   {
+    "en": "a tech giant",
+    "fr": "un géant de la tech"
+   },
+   {
+    "en": "to regulate",
+    "fr": "réglementer"
+   },
+   {
+    "en": "deepfakes",
+    "fr": "les hypertrucages"
+   },
+   {
+    "en": "misinformation",
+    "fr": "la désinformation (involontaire)"
+   },
+   {
+    "en": "disinformation",
+    "fr": "la désinformation (volontaire)"
+   },
+   {
+    "en": "job losses",
+    "fr": "les suppressions d'emplois"
+   },
+   {
+    "en": "a skill",
+    "fr": "une compétence"
+   },
+   {
+    "en": "a self-driving car",
+    "fr": "une voiture autonome"
+   },
+   {
+    "en": "cutting-edge",
+    "fr": "de pointe"
+   },
+   {
+    "en": "to be hacked",
+    "fr": "être piraté"
+   },
+   {
+    "en": "a data breach",
+    "fr": "une fuite de données"
+   },
+   {
+    "en": "a screen",
+    "fr": "un écran"
+   },
+   {
+    "en": "to outsource",
+    "fr": "sous-traiter"
+   },
+   {
+    "en": "the digital divide",
+    "fr": "la fracture numérique"
+   }
+  ]
+ },
+ "social": {
+  "title": "Réseaux sociaux et jeunes",
+  "icon": "bubble.left.and.bubble.right.fill",
+  "words": [
+   {
+    "en": "social media",
+    "fr": "les réseaux sociaux"
+   },
+   {
+    "en": "a platform",
+    "fr": "une plateforme"
+   },
+   {
+    "en": "a user",
+    "fr": "un utilisateur"
+   },
+   {
+    "en": "screen time",
+    "fr": "le temps d'écran"
+   },
+   {
+    "en": "to scroll",
+    "fr": "faire défiler"
+   },
+   {
+    "en": "addictive",
+    "fr": "addictif"
+   },
+   {
+    "en": "a ban",
+    "fr": "une interdiction"
+   },
+   {
+    "en": "to ban",
+    "fr": "interdire"
+   },
+   {
+    "en": "age verification",
+    "fr": "la vérification de l'âge"
+   },
+   {
+    "en": "to get around a rule",
+    "fr": "contourner une règle"
+   },
+   {
+    "en": "cyberbullying",
+    "fr": "le cyberharcèlement"
+   },
+   {
+    "en": "mental health",
+    "fr": "la santé mentale"
+   },
+   {
+    "en": "self-esteem",
+    "fr": "l'estime de soi"
+   },
+   {
+    "en": "an influencer",
+    "fr": "un influenceur"
+   },
+   {
+    "en": "to go viral",
+    "fr": "devenir viral"
+   },
+   {
+    "en": "content moderation",
+    "fr": "la modération des contenus"
+   },
+   {
+    "en": "hate speech",
+    "fr": "les discours haineux"
+   },
+   {
+    "en": "free speech",
+    "fr": "la liberté d'expression"
+   },
+   {
+    "en": "an echo chamber",
+    "fr": "une chambre d'écho"
+   },
+   {
+    "en": "teenagers",
+    "fr": "les adolescents"
+   }
+  ]
+ },
+ "climat": {
+  "title": "Climat et énergie",
+  "icon": "leaf.fill",
+  "words": [
+   {
+    "en": "climate change",
+    "fr": "le changement climatique"
+   },
+   {
+    "en": "global warming",
+    "fr": "le réchauffement climatique"
+   },
+   {
+    "en": "greenhouse gas emissions",
+    "fr": "les émissions de gaz à effet de serre"
+   },
+   {
+    "en": "carbon footprint",
+    "fr": "l'empreinte carbone"
+   },
+   {
+    "en": "fossil fuels",
+    "fr": "les énergies fossiles"
+   },
+   {
+    "en": "renewable energy",
+    "fr": "les énergies renouvelables"
+   },
+   {
+    "en": "wind turbines",
+    "fr": "les éoliennes"
+   },
+   {
+    "en": "solar panels",
+    "fr": "les panneaux solaires"
+   },
+   {
+    "en": "nuclear power",
+    "fr": "l'énergie nucléaire"
+   },
+   {
+    "en": "to phase out",
+    "fr": "abandonner progressivement"
+   },
+   {
+    "en": "net zero",
+    "fr": "la neutralité carbone"
+   },
+   {
+    "en": "a heatwave",
+    "fr": "une canicule"
+   },
+   {
+    "en": "drought",
+    "fr": "la sécheresse"
+   },
+   {
+    "en": "floods",
+    "fr": "les inondations"
+   },
+   {
+    "en": "wildfires",
+    "fr": "les feux de forêt"
+   },
+   {
+    "en": "biodiversity",
+    "fr": "la biodiversité"
+   },
+   {
+    "en": "a carbon tax",
+    "fr": "une taxe carbone"
+   },
+   {
+    "en": "greenwashing",
+    "fr": "l'écoblanchiment"
+   },
+   {
+    "en": "climate activists",
+    "fr": "les militants pour le climat"
+   },
+   {
+    "en": "to cut emissions",
+    "fr": "réduire les émissions"
+   },
+   {
+    "en": "the energy transition",
+    "fr": "la transition énergétique"
+   },
+   {
+    "en": "sustainable",
+    "fr": "durable"
+   }
+  ]
+ },
+ "societe": {
+  "title": "Société et travail",
+  "icon": "person.3.fill",
+  "words": [
+   {
+    "en": "remote work",
+    "fr": "le télétravail"
+   },
+   {
+    "en": "a four-day week",
+    "fr": "la semaine de quatre jours"
+   },
+   {
+    "en": "burnout",
+    "fr": "l'épuisement professionnel"
+   },
+   {
+    "en": "wages",
+    "fr": "les salaires"
+   },
+   {
+    "en": "the cost of living",
+    "fr": "le coût de la vie"
+   },
+   {
+    "en": "inflation",
+    "fr": "l'inflation"
+   },
+   {
+    "en": "a strike",
+    "fr": "une grève"
+   },
+   {
+    "en": "a trade union",
+    "fr": "un syndicat"
+   },
+   {
+    "en": "inequality",
+    "fr": "les inégalités"
+   },
+   {
+    "en": "the gender pay gap",
+    "fr": "l'écart de salaire hommes-femmes"
+   },
+   {
+    "en": "poverty",
+    "fr": "la pauvreté"
+   },
+   {
+    "en": "housing",
+    "fr": "le logement"
+   },
+   {
+    "en": "an ageing population",
+    "fr": "une population vieillissante"
+   },
+   {
+    "en": "a pension",
+    "fr": "une retraite"
+   },
+   {
+    "en": "immigration",
+    "fr": "l'immigration"
+   },
+   {
+    "en": "to integrate",
+    "fr": "intégrer"
+   },
+   {
+    "en": "a generation gap",
+    "fr": "un fossé générationnel"
+   },
+   {
+    "en": "loneliness",
+    "fr": "la solitude"
+   },
+   {
+    "en": "well-being",
+    "fr": "le bien-être"
+   },
+   {
+    "en": "the welfare state",
+    "fr": "l'État-providence"
+   },
+   {
+    "en": "healthcare",
+    "fr": "les soins de santé"
+   },
+   {
+    "en": "obesity",
+    "fr": "l'obésité"
+   }
+  ]
+ },
+ "politique": {
+  "title": "Politique UK et US",
+  "icon": "building.columns.fill",
+  "words": [
+   {
+    "en": "the government",
+    "fr": "le gouvernement"
+   },
+   {
+    "en": "the Prime Minister",
+    "fr": "le Premier ministre"
+   },
+   {
+    "en": "Parliament",
+    "fr": "le Parlement"
+   },
+   {
+    "en": "an MP",
+    "fr": "un député (UK)"
+   },
+   {
+    "en": "the House of Commons",
+    "fr": "la Chambre des communes"
+   },
+   {
+    "en": "Congress",
+    "fr": "le Congrès (US)"
+   },
+   {
+    "en": "the Senate",
+    "fr": "le Sénat"
+   },
+   {
+    "en": "the Supreme Court",
+    "fr": "la Cour suprême"
+   },
+   {
+    "en": "a bill",
+    "fr": "un projet de loi"
+   },
+   {
+    "en": "to pass a law",
+    "fr": "adopter une loi"
+   },
+   {
+    "en": "to vote",
+    "fr": "voter"
+   },
+   {
+    "en": "a polling station",
+    "fr": "un bureau de vote"
+   },
+   {
+    "en": "a landslide victory",
+    "fr": "une victoire écrasante"
+   },
+   {
+    "en": "populism",
+    "fr": "le populisme"
+   },
+   {
+    "en": "polarisation",
+    "fr": "la polarisation"
+   },
+   {
+    "en": "a tariff",
+    "fr": "un droit de douane"
+   },
+   {
+    "en": "the Conservatives (Tories)",
+    "fr": "les conservateurs"
+   },
+   {
+    "en": "Labour",
+    "fr": "le Parti travailliste"
+   },
+   {
+    "en": "Democrats and Republicans",
+    "fr": "démocrates et républicains"
+   },
+   {
+    "en": "Brexit",
+    "fr": "le Brexit"
+   },
+   {
+    "en": "gun control",
+    "fr": "le contrôle des armes"
+   },
+   {
+    "en": "a referendum",
+    "fr": "un référendum"
+   }
+  ]
+ },
+ "espace": {
+  "title": "Science, santé et espace",
+  "icon": "sparkles",
+  "words": [
+   {
+    "en": "space exploration",
+    "fr": "l'exploration spatiale"
+   },
+   {
+    "en": "a launch",
+    "fr": "un lancement"
+   },
+   {
+    "en": "a spacecraft",
+    "fr": "un vaisseau spatial"
+   },
+   {
+    "en": "a satellite",
+    "fr": "un satellite"
+   },
+   {
+    "en": "private companies",
+    "fr": "les entreprises privées"
+   },
+   {
+    "en": "space debris",
+    "fr": "les débris spatiaux"
+   },
+   {
+    "en": "a breakthrough",
+    "fr": "une découverte majeure"
+   },
+   {
+    "en": "a clinical trial",
+    "fr": "un essai clinique"
+   },
+   {
+    "en": "a vaccine",
+    "fr": "un vaccin"
+   },
+   {
+    "en": "a pandemic",
+    "fr": "une pandémie"
+   },
+   {
+    "en": "the NHS",
+    "fr": "le système de santé britannique"
+   },
+   {
+    "en": "life expectancy",
+    "fr": "l'espérance de vie"
+   },
+   {
+    "en": "a researcher",
+    "fr": "un chercheur"
+   },
+   {
+    "en": "funding",
+    "fr": "le financement"
+   },
+   {
+    "en": "gene editing",
+    "fr": "l'édition génétique"
+   },
+   {
+    "en": "ethics",
+    "fr": "l'éthique"
+   }
+  ]
+ }
+}

@@ -1,0 +1,226 @@
+[
+ {
+  "year": 2026,
+  "title": "l'IA et l'art",
+  "text": "Texte : Alexandre Gefen, Nouvelle revue d'esthétique, 2024 (images générées par IA : illustration bon marché, vieux fantasme de la machine artiste, malaise de l'absence d'intention humaine). Moyenne de l'essay : 9,61.",
+  "type": "Type 3",
+  "question": "To what extent would you say that artificial intelligence is revolutionising different art forms and artistic practices?",
+  "trap": "Ne pas rester sur la génération d'images (c'est le texte). Le jury voulait plusieurs formes d'art : cinéma, photo, musique, jeu vidéo. Le type 3 demande d'illustrer le postulat en le nuançant, sans antithèse frontale : la réponse est un « oui, mais jusqu'où ».",
+  "ideas": [
+   "Histoire : la photographie (1839) devait « tuer » la peinture ; Baudelaire la méprisait (Salon de 1859). Elle a en fait libéré la peinture vers l'impressionnisme. Une technique transforme l'art sans le remplacer.",
+   "Musique : Now and Then des Beatles (2023), où l'IA a isolé la voix de Lennon sur une vieille cassette, Grammy en 2025. À l'inverse, The Velvet Sundown (2025), « groupe » entièrement généré, avec un million d'auditeurs sur Spotify.",
+   "Photo : Boris Eldagsen refuse le Sony World Photography Award (2023) car son image primée était générée par IA, pour lancer le débat.",
+   "Cinéma : grèves des scénaristes et acteurs d'Hollywood (2023), en partie contre l'IA ; polémique sur The Brutalist (2025) et l'accent hongrois retouché par IA ; l'« actrice » virtuelle Tilly Norwood (2025).",
+   "Éthique et droit : qui est l'auteur ? Procès de Getty Images contre Stability AI, droits des artistes dont les œuvres ont servi à l'entraînement.",
+   "Philosophie : Miyazaki, devant une animation créée par IA, parlait d'une « insulte à la vie elle-même » ; la vague d'images « style Ghibli » de 2025 montre l'écart entre imiter un style et avoir une intention."
+  ],
+  "planName": "Plan hiérarchique (pratiques → marché → sens de l'art)",
+  "plan": [
+   "I. AI is clearly transforming artistic practices : outils de création, restauration, démocratisation (n'importe qui crée une image ou un morceau). Exemples : Beatles, Velvet Sundown.",
+   "II. The real upheaval may be economic and legal rather than artistic : métiers menacés, grèves d'Hollywood, droits d'auteur, concours photo.",
+   "III. Yet the meaning of art has not been revolutionised : sans intention humaine, pas d'émotion partagée (Miyazaki, Eldagsen) ; comme la photo en 1839, l'IA pousse les artistes à se redéfinir."
+  ],
+  "opening": "will \"made by humans\" become a label of value, like \"organic\" for food ?",
+  "vocab": "AI-generated, a prompt, to train a model on, copyright, authorship, a tool, uncanny, artistic intent, to replace / to enhance, the creative industries. AI est indénombrable et se reprend par it."
+ },
+ {
+  "year": 2025,
+  "title": "les études, seule voie pour trouver sa place ?",
+  "text": "Texte : François Dubet, « L'obsession méritocratique », 2021 (la méritocratie légitime les inégalités et humilie les perdants de l'école, ce qui nourrit le populisme). Moyenne 9,30.",
+  "type": "Type 1",
+  "question": "Would you say that pursuing studies is the only way to find one's place in society?",
+  "trap": "Le mot only appelle la nuance : personne ne répond « oui, la seule ». Et place in society ne veut pas dire « un emploi bien payé » (erreur n°1 relevée), ni society = entreprise. Définir « trouver sa place » dès l'intro : être reconnu, utile, intégré.",
+  "ideas": [
+   "Histoire : le mot meritocracy vient d'une satire, The Rise of the Meritocracy de Michael Young (1958), qui en montrait déjà les dangers.",
+   "Sociologie : Bourdieu et la reproduction sociale ; Michael Sandel, The Tyranny of Merit (2020) : les non-diplômés se sentent méprisés. Le « diploma divide » se lit dans le vote Brexit et le vote Trump.",
+   "Géographie : le système dual allemand (apprentissage en entreprise, chômage des jeunes faible) ; les apprenticeships britanniques ; l'essor de l'apprentissage en France.",
+   "Autres voies : artisanat (le compagnonnage, patrimoine immatériel de l'UNESCO depuis 2010), sport, arts, création d'entreprise. Éviter Musk et Mbappé, signalés comme clichés.",
+   "Morale : une place dans la société passe aussi par l'engagement associatif, le bénévolat, le rôle d'aidant familial, la citoyenneté."
+  ],
+  "planName": "Plan sociologique (individu → société → dimension universelle)",
+  "plan": [
+   "I. Studies remain a powerful key : diplôme = emploi, mobilité sociale, statut (diploma divide).",
+   "II. But they are not the only path : apprentissage et système dual, artisanat, sport et arts. Certaines sociétés valorisent mieux ces voies.",
+   "III. \"Finding one's place\" goes beyond a career : reconnaissance, engagement, dignité de tout travail (Sandel)."
+  ],
+  "opening": "if AI devalues some degrees, will practical skills regain prestige ?",
+  "vocab": "to pursue (higher) studies, a degree, a vocational path, an apprenticeship, social mobility, to fit in, a sense of belonging, self-worth, the working class. Attention : pursue, pas *purchase."
+ },
+ {
+  "year": 2024,
+  "title": "les médias et la représentation de la guerre",
+  "text": "Texte : Tzvetan Todorov, Le Monde, 2012 (la guerre devient un spectacle qui glorifie les combattants et cache les victimes civiles). Moyenne 9,36.",
+  "type": "Question ouverte → à traiter comme un type 4",
+  "question": "What role do the media play when it comes to representing war?",
+  "trap": "La plupart des candidats ont oublié representing et parlé du rôle des médias dans la guerre. Une question « what role » invite à faire un catalogue de rôles : la valeur ajoutée est de les hiérarchiser. Citer des médias anglophones (BBC, CNN, The New York Times).",
+  "ideas": [
+   "Histoire : le Vietnam, première guerre télévisée (« living-room war ») ; Napalm Girl de Nick Ut (1972) a retourné l'opinion américaine ; les Pentagon Papers (1971) publiés par le New York Times.",
+   "Le spectacle : la guerre du Golfe (1991) en direct sur CNN, vue comme un jeu vidéo (Baudrillard, La guerre du Golfe n'a pas eu lieu) ; journalistes « embedded » avec l'armée américaine en Irak (2003).",
+   "Révéler : les photos d'Abu Ghraib (2004) ; les images de Boutcha (2022).",
+   "Propagande : la télévision d'État russe ; Marina Ovsiannikova brandit « No war » en direct sur Channel One (mars 2022). Gaza : presse étrangère interdite d'accès, journalistes tués, informations contradictoires.",
+   "Réseaux sociaux : les vidéos de Zelensky au téléphone, la « guerre sur TikTok » ; chaque civil devient reporter, mais la désinformation explose.",
+   "Philosophie et morale : Susan Sontag, Regarding the Pain of Others (2003) : à force d'images, on risque l'indifférence (compassion fatigue)."
+  ],
+  "planName": "Plan hiérarchique (montrer → façonner → interroger)",
+  "plan": [
+   "I. Bearing witness : les médias rendent visible une réalité lointaine et peuvent changer l'opinion (Vietnam, Abu Ghraib).",
+   "II. Shaping, even distorting : choix des images, propagande, guerre-spectacle (Golfe 1991, télévision russe).",
+   "III. A blurred role today : réseaux sociaux, déluge d'images et lassitude du public (Sontag)."
+  ],
+  "opening": "with AI-generated images, can we still believe what we see of a war ?",
+  "vocab": "to cover a war, coverage, a war correspondent, footage, to convey, to portray, propaganda, censorship, to sway public opinion, a photograph (pas *photography). « The media » se construit au singulier ou au pluriel, sans -s."
+ },
+ {
+  "year": 2023,
+  "title": "le télétravail change-t-il notre rapport au travail ?",
+  "text": "Texte : Pascal Chabot, Philosophie Magazine, 2021 (le télétravail modifie le rapport au temps, à l'espace et aux collègues). Moyenne 9,30.",
+  "type": "Type 1",
+  "question": "Do you think that working from home is changing our relationship to work?",
+  "trap": "Le jury voulait une réflexion sur le rapport au travail, pas une liste d'avantages et d'inconvénients ni des souvenirs du confinement. Relationship to work, pas at work. Le présent (is changing) invite à parler d'aujourd'hui.",
+  "ideas": [
+   "Individu : autonomie, temps de transport gagné, mais frontière floue entre vie pro et vie perso, isolement. Le « droit à la déconnexion » français (2017).",
+   "Entreprise : confiance contre surveillance (« bossware ») ; retour forcé au bureau chez Amazon (5 jours par semaine depuis janvier 2025) et chez Twitter sous Musk.",
+   "Société : la Great Resignation aux États-Unis (2021), le quiet quitting (2022), l'essai britannique de la semaine de 4 jours (2022), les digital nomads. Ces trois références étaient demandées par le jury.",
+   "Philosophie : le travail n'est plus le cœur de l'identité ; on cherche du sens plutôt qu'un lieu."
+  ],
+  "planName": "Plan sociologique",
+  "plan": [
+   "I. For the individual, yes : autonomie et flexibilité, mais travail qui envahit la maison.",
+   "II. For companies, a power struggle : confiance contre contrôle, retour au bureau imposé. Le changement n'est pas univoque.",
+   "III. More deeply, a symptom rather than a cause : la Great Resignation et la semaine de 4 jours montrent que la place du travail dans la vie était déjà remise en question."
+  ],
+  "opening": "will the office become a place we visit for social reasons only ?",
+  "vocab": "remote work, to commute, work-life balance, to blur the line, flexibility, to monitor, a sense of purpose, burnout, a colleague (pas *collegue), a change (pas *changement)."
+ },
+ {
+  "year": 2022,
+  "title": "les réseaux sociaux imposent-ils un nouvel ordre moral ?",
+  "text": "Texte : Charlie Hebdo, 2020 (les « sensitivity readers » des éditeurs américains et les « foules numériques » qui poussent à l'autocensure).",
+  "type": "Type 1",
+  "question": "Do you think social networks are currently imposing a new moral order? Justify your answer.",
+  "trap": "Les copies ont dérivé vers « les réseaux sociaux en général » ou la liberté d'expression et ont oublié moral order. Le définir : un ensemble de normes sur ce qui est acceptable, imposé par la pression collective. Trois mots à interroger : currently, imposing, new.",
+  "ideas": [
+   "Faits : #MeToo (2017, affaire Weinstein) ; la « cancel culture » ; J.K. Rowling après ses propos sur les personnes trans (2020) ; les livres de Roald Dahl réécrits par Puffin (2023) ; Justine Sacco, licenciée après un tweet (2013), racontée par Jon Ronson dans So You've Been Publicly Shamed (2015).",
+   "Histoire et littérature : l'humiliation publique n'est pas neuve. Le pilori, The Scarlet Letter de Hawthorne (la lettre A imposée par les puritains), la morale victorienne, le maccarthysme.",
+   "Contrepoint : pas UN ordre moral mais des morales concurrentes. Bulles de filtre, polarisation ; X sous Musk (rachat en 2022) se veut « free speech » et laisse revenir ce que d'autres censuraient.",
+   "Qui impose ? Les algorithmes et les plateformes (modération, bannissement de Trump en 2021), et maintenant la loi (Digital Services Act européen)."
+  ],
+  "planName": "Plan sectoriel (illustrer puis contrepoint d'un autre point de vue)",
+  "plan": [
+   "I. Social networks do enforce new norms : #MeToo, humiliation publique, autocensure des auteurs et éditeurs.",
+   "II. But the order is neither new nor single : le pilori et The Scarlet Letter ; des communautés aux morales opposées qui s'affrontent.",
+   "III. The real power lies with platforms and algorithms : ce qui est visible est décidé par des entreprises, puis encadré par la loi."
+  ],
+  "opening": "should a private company decide what is morally acceptable ?",
+  "vocab": "public shaming, a backlash, an online mob, to cancel someone, self-censorship, a norm, to conform to, a filter bubble, content moderation. Pièges : Twitter (pas *Tweeter), to criticise, to threaten, to discuss Ø something."
+ },
+ {
+  "year": 2021,
+  "title": "la crise du COVID et la perception de la science",
+  "text": "Texte : Étienne Klein, AOC (les médias ont mis en scène une bataille d'egos plutôt que la méthode scientifique).",
+  "type": "Type 1",
+  "question": "Would you say the COVID crisis has changed people's perception of science and research?",
+  "trap": "Ne pas réutiliser la distinction science / recherche du texte. Ne pas glisser vers les vaccins ou le traitement médiatique. Le jury voulait de la nuance (some people, many, arguably) et pas de faits faux présentés comme prouvés.",
+  "ideas": [
+   "Avant : la science vue comme un savoir figé et lointain.",
+   "Pendant : la recherche en direct, avec ses hésitations ; l'étude du Lancet rétractée (juin 2020) ; Trump qui évoque des injections de désinfectant (avril 2020) face à Anthony Fauci.",
+   "Sciences : les vaccins à ARN messager mis au point en moins d'un an ; Katalin Karikó et Drew Weissman, prix Nobel 2023.",
+   "Conséquences : polarisation plutôt qu'un changement uniforme. Davantage de confiance chez certains, défiance accrue chez d'autres ; Robert F. Kennedy Jr., sceptique des vaccins, devenu ministre américain de la Santé en 2025.",
+   "Philosophie : le public découvre que la science avance par le doute ; c'est une force, pas une faiblesse."
+  ],
+  "planName": "Plan historique (faits → causes → conséquences et perspectives)",
+  "plan": [
+   "I. The crisis put science in the spotlight : la recherche se fait sous les yeux du public, vaccins records.",
+   "II. But visible doubt fuelled distrust : controverses, études rétractées, figures politiques qui contredisent les experts.",
+   "III. The result is a divided perception rather than a single shift : polarisation durable, jusqu'au ministère de la Santé américain."
+  ],
+  "opening": "could the same distrust affect climate science ?",
+  "vocab": "research (indénombrable, pas *researches), a breakthrough, evidence (indénombrable), trial and error, a peer-reviewed study, misinformation, trust / distrust, to disappoint (pas *deceive)."
+ },
+ {
+  "year": 2020,
+  "title": "progrès technique et décroissance",
+  "text": "Texte : Florent Vairet, Les Echos START, 2019 (débat sur la décroissance, de Latouche à ceux qui misent sur l'innovation).",
+  "type": "Type 1",
+  "question": "Would you say that technological and scientific progress is compatible with the idea of degrowth? Justify your answer.",
+  "trap": "Degrowth sans article. Ne pas transformer la question (le jury a sanctionné « Are degrowth and scientific research compatible? »). Ne pas énumérer les économistes du texte. C'est ton sujet d'ingénieur : profites-en.",
+  "ideas": [
+   "Histoire : le rapport Meadows, The Limits to Growth (Club de Rome, 1972) ; la révolution industrielle, où progrès et croissance vont ensemble.",
+   "Sciences : le paradoxe de Jevons (1865) : une machine à vapeur plus efficace fait consommer plus de charbon, c'est l'effet rebond. Consommation énergétique des data centers de l'IA.",
+   "Compatibilité : low-tech, réparabilité (indice français en 2021, droit à la réparation européen), Fairphone, efficacité énergétique. La science fournit aussi l'alerte (rapports du GIEC).",
+   "Philosophie : redéfinir le progrès comme « mieux » plutôt que « plus ». Le « wellbeing budget » de la Nouvelle-Zélande (2019) mesure le bien-être plutôt que le PIB."
+  ],
+  "planName": "Plan sectoriel",
+  "plan": [
+   "I. Historically, progress has meant growth : révolution industrielle, effet rebond (Jevons).",
+   "II. Yet progress can serve sobriety : low-tech, réparation, efficacité ; la science elle-même justifie la décroissance (GIEC).",
+   "III. Compatibility depends on how we define progress : bien-être plutôt que PIB (Nouvelle-Zélande)."
+  ],
+  "opening": "can engineers be trained to design for less ?",
+  "vocab": "degrowth, GDP (pas *PIB), the rebound effect, energy efficiency, sobriety / sufficiency, to repair, consumption, oil (pétrole brut) / petrol (essence), economic (de l'économie) / economical (économe)."
+ },
+ {
+  "year": 2019,
+  "title": "la primauté de l'intellectuel à l'école",
+  "text": "Texte : Catherine Halpern, Télérama, 2011 (intellectuels et manuels sont interdépendants).",
+  "type": "Type 1 + type 4",
+  "question": "The text mentions an emphasis given to intellectual skills at school and in studies in general. Would you say it is still an issue today? To what extent does it reflect your experience?",
+  "trap": "Sujet en deux parties : beaucoup n'ont traité que la première. Le jury voulait deux paragraphes équilibrés. Rester sur l'école et les études, pas sur « métiers manuels contre métiers intellectuels ». Ne pas reprendre Crawford, cité dans le texte.",
+  "ideas": [
+   "Partie 1, still an issue ? Oui en France : la voie professionnelle reste vécue comme un choix par défaut. Au Royaume-Uni, création des T-levels (2020) pour revaloriser le technique ; pénurie d'artisans qualifiés (plombiers, soudeurs). L'Allemagne respecte davantage l'apprentissage.",
+   "Partie 2, ton expérience : la prépa PT (Physique et Technologie) est un exemple parfait. Sciences industrielles, conception, TP et fabrication y sont au programme, ce qui réconcilie la main et l'esprit. Mais la hiérarchie demeure : les maths pèsent plus que l'atelier dans les classements, et les filières sont implicitement hiérarchisées."
+  ],
+  "planName": "Deux paragraphes, comme demandé",
+  "plan": [
+   "§1. Still an issue, though slowly changing : voie pro dévalorisée, pénurie de compétences techniques, réformes (T-levels).",
+   "§2. My own experience is mixed : une filière qui marie théorie et pratique, mais une sélection qui reste surtout abstraite."
+  ],
+  "opening": "as AI takes over intellectual tasks, could manual skills become the rarest ?",
+  "vocab": "vocational training, hands-on, practical skills, a workshop, to pursue studies (pas *to make studies), computer science (pas *informatic), the school system (pas *scholar system), a graduate. Ici le « I » est autorisé puisqu'on demande ton expérience."
+ },
+ {
+  "year": 2018,
+  "title": "l'art sert-il d'abord à créer des émotions ?",
+  "text": "Texte : Héloïse Lhérété, Sciences Humaines, 2010 (« Pourquoi lit-on des romans »).",
+  "type": "Type 1",
+  "question": "Would you say that the main purpose of art in all its different forms is to create and convey emotions?",
+  "trap": "All its different forms : pas seulement le roman. Exemples du texte pénalisés, clichés (Guernica, Titanic, Banksy) trop fréquents. Le jury attendait une réponse personnelle claire en conclusion.",
+  "ideas": [
+   "Émotion : la catharsis d'Aristote ; la musique (l'Adagio for Strings de Samuel Barber) ; la Rothko Chapel à Houston.",
+   "Réflexion et action : Uncle Tom's Cabin (Harriet Beecher Stowe, 1852) a nourri l'abolitionnisme ; Oliver Twist de Dickens dénonce la pauvreté ; Nineteen Eighty-Four d'Orwell avertit ; Blowin' in the Wind de Bob Dylan accompagne les droits civiques.",
+   "Questionner l'art lui-même : Fountain de Duchamp (1917), qui provoque plus qu'il n'émeut ; Oscar Wilde : « All art is quite useless » (préface du Portrait de Dorian Gray), l'art pour l'art.",
+   "Usage : l'architecture et le design sont aussi des arts, qui ont une fonction."
+  ],
+  "planName": "Plan hiérarchique (émotion → morale et société → philosophie), exactement celui de ta fiche",
+  "plan": [
+   "I. Emotion is often the first effect of art : catharsis, musique.",
+   "II. But emotion is often a means to make people think or act : Stowe, Orwell, Dylan.",
+   "III. Some art rejects any purpose : Duchamp, Wilde ; l'art interroge ce qu'est l'art."
+  ],
+  "opening": "if a machine can trigger emotions, is it creating art ? (ça rejoint 2026)",
+  "vocab": "to move (someone), moving, to convey, to arouse emotions, a masterpiece, to raise awareness, a novel (pas *roman), a phenomenon / phenomena, to explain (pas *explicate)."
+ },
+ {
+  "year": 2017,
+  "title": "l'agriculture urbaine, mode passagère ?",
+  "text": "Texte : Olivier Bories, Mondes Sociaux, 2015 (potagers et fermes sur les toits, nouvelle alliance ville-campagne).",
+  "type": "Type 1 (question alternative)",
+  "question": "Would you say that urban farming is merely another passing trend or is it suggestive of a deeper change in urban society? Justify your answer.",
+  "trap": "Le plan « advantages / disadvantages » ne répond pas à la question, et le jury l'a sanctionné. Il faut trancher entre trend et deeper change. Éviter les banalités (les abeilles).",
+  "ideas": [
+   "Histoire : les « victory gardens » américains et le « Dig for Victory » britannique pendant la Seconde Guerre mondiale. L'agriculture urbaine revient à chaque crise.",
+   "Géographie : Detroit, où des fermes ont remplacé des quartiers abandonnés ; Brooklyn Grange sur les toits de New York ; Incredible Edible à Todmorden (Royaume-Uni, 2008) ; les Parisculteurs ; l'objectif « 30 by 30 » de Singapour (2019).",
+   "Sciences : aquaponie, fermes verticales, l'expérience de la NASA sur la culture de pommes de terre.",
+   "Limites : une ville ne peut pas se nourrir de ses toits ; rentabilité incertaine.",
+   "Sens profond : besoin de nature, de local, de lien social. La ville se repense (urbanisme, îlots de chaleur)."
+  ],
+  "planName": "Plan historique",
+  "plan": [
+   "I. A visible rise : toits, jardins partagés, fermes verticales (New York, Paris, Detroit).",
+   "II. Deeper causes than fashion : écologie, circuits courts, crises (guerres, COVID), besoin de lien.",
+   "III. A change in how city dwellers relate to nature, rather than in how they are fed : production marginale, mais urbanisme transformé."
+  ],
+  "opening": "will cities of the future be designed around green spaces as much as roads ?",
+  "vocab": "urban farming (sans article), a rooftop garden, a community garden, the countryside (pas *campaign), organic (pas *biological), locally grown, to meet a need, a passing fad, to produce (pas *to product)."
+ }
+]

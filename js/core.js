@@ -1,0 +1,654 @@
+'use strict';
+/* Anglais PT (web) : données, progression, récompenses, audio. */
+
+// ---------- Utilitaires ----------
+const $ = (sel, el = document) => el.querySelector(sel);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtTime = t => { const s = Math.max(0, Math.round(t)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+const DayKey = {
+  key(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+  date(k) { const p = k.split('-').map(Number); return p.length === 3 ? new Date(p[0], p[1] - 1, p[2]) : null; },
+  between(a, b) { const da = this.date(a), db = this.date(b); return da && db ? Math.round((db - da) / 86400000) : 0; },
+  add(k, n) { const d = this.date(k); d.setDate(d.getDate() + n); return this.key(d); },
+  label(k) { const d = this.date(k); return d ? d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : k; }
+};
+
+// SHA-1 (pour retrouver les voix enregistrées v_<sha1[:12]>.mp3)
+function sha1hex(str) {
+  const bytes = new TextEncoder().encode(str);
+  const ml = bytes.length * 8;
+  const withPad = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+  withPad.set(bytes); withPad[bytes.length] = 0x80;
+  const dv = new DataView(withPad.buffer);
+  dv.setUint32(withPad.length - 4, ml >>> 0); dv.setUint32(withPad.length - 8, Math.floor(ml / 2 ** 32));
+  let h0 = 0x67452301, h1 = 0xEFCDAB89, h2 = 0x98BADCFE, h3 = 0x10325476, h4 = 0xC3D2E1F0;
+  const w = new Uint32Array(80);
+  const rol = (x, n) => (x << n) | (x >>> (32 - n));
+  for (let off = 0; off < withPad.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(off + i * 4);
+    for (let i = 16; i < 80; i++) w[i] = rol(w[i - 3] ^ w[i - 8] ^ w[i - 14] ^ w[i - 16], 1);
+    let a = h0, b = h1, c = h2, d = h3, e = h4;
+    for (let i = 0; i < 80; i++) {
+      let f, k;
+      if (i < 20) { f = (b & c) | (~b & d); k = 0x5A827999; }
+      else if (i < 40) { f = b ^ c ^ d; k = 0x6ED9EBA1; }
+      else if (i < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8F1BBCDC; }
+      else { f = b ^ c ^ d; k = 0xCA62C1D6; }
+      const t = (rol(a, 5) + f + e + k + w[i]) >>> 0;
+      e = d; d = c; c = rol(b, 30) >>> 0; b = a; a = t;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4].map(x => x.toString(16).padStart(8, '0')).join('');
+}
+
+// ---------- Contenu ----------
+const Labels = {
+  types: { M: 'Décision', I: 'Innovation', P: 'Tendance', T: 'Débat ou tribune' },
+  themes: [['tech', 'IA & tech'], ['social', 'Réseaux sociaux'], ['climat', 'Climat & énergie'], ['usa', 'États-Unis'], ['uk', 'Royaume-Uni'], ['societe', 'Société & travail'], ['espace', 'Espace']],
+  theme(k) { const t = this.themes.find(x => x[0] === k); return t ? t[1] : k; },
+  phonoOrder: ['stress', 'ed', 'th', 'h', 's'],
+  deckOrder: ['boite', 'pieges', 'tech', 'social', 'climat', 'societe', 'politique', 'espace'],
+  deckIcon: { boite: '🧰', pieges: '⚠️', tech: '🤖', social: '💬', climat: '🌿', societe: '👥', politique: '🏛️', espace: '✨', journal: '📰' }
+};
+
+const C = {}; // contenu chargé
+async function loadContent() {
+  const names = ['subjects', 'plans', 'news', 'oral-extra', 'creatures', 'vocab', 'grammar', 'essays', 'infographics'];
+  const res = await Promise.all(names.map(n => fetch(`data/${n}.json`).then(r => r.json())));
+  C.subjects = res[0].sort((a, b) => a.id.localeCompare(b.id));
+  C.plans = res[1]; C.news = res[2]; C.extra = res[3]; C.creatures = res[4];
+  C.vocab = res[5]; C.grammar = res[6]; C.essays = res[7].sort((a, b) => b.year - a.year); C.infographics = res[8];
+  try { C.voiceKeys = new Set(await fetch('voices/index.json').then(r => r.json())); } catch { C.voiceKeys = new Set(); }
+}
+C.subject = id => C.subjects.find(s => s.id === id);
+C.plan = s => C.plans.plans[s.ty] || C.plans.plans.P;
+C.palier = n => C.extra.paliers[clamp(n - 1, 0, C.extra.paliers.length - 1)];
+C.audioURL = id => `audio/${id}.mp3`;
+
+// ---------- Stockage ----------
+const Store = {
+  load(key, def) { try { const v = JSON.parse(localStorage.getItem('apt.' + key)); return v ? Object.assign(def(), v) : def(); } catch { return def(); } },
+  save(key, v) { try { localStorage.setItem('apt.' + key, JSON.stringify(v)); } catch (e) { console.warn(e); } }
+};
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+// ---------- Récompenses ----------
+const WritingKinds = {
+  synthese: { label: 'Synthèse (écrit A)', range: [450, 500], minutes: 180, titleCounts: true, xp: 45 },
+  essay: { label: 'Essay (écrit B)', range: [200, 220], minutes: 50, titleCounts: false, xp: 25 },
+  contraction: { label: 'Contraction (écrit B)', range: [117, 143], minutes: 60, titleCounts: false, xp: 20 },
+  intro: { label: 'Titre + introduction (exercice court)', range: [40, 80], minutes: 20, titleCounts: true, xp: 10 }
+};
+
+// Une activité : { kind, ...params }
+const Activity = {
+  baseXP(a) {
+    switch (a.kind) {
+      case 'listenSubject': return 8;
+      case 'session': return 20 + 4 * a.palier + (a.success ? 15 : 0);
+      case 'interviewAnswer': return 6;
+      case 'phonoWord': return 2;
+      case 'listenNews': return 8;
+      case 'readMethod': return 4;
+      case 'shadowing': return 6;
+      case 'vocabAnswer': return 2;
+      case 'grammarAnswer': return 3;
+      case 'writing': return WritingKinds[a.wk].xp;
+      case 'mines': return 35;
+    }
+    return 0;
+  },
+  repeatKey(a) {
+    switch (a.kind) {
+      case 'listenSubject': return 'listen-' + a.id;
+      case 'session': return 'session-' + a.palier;
+      case 'interviewAnswer': return 'interview';
+      case 'phonoWord': return 'phono-' + a.cat;
+      case 'listenNews': return 'news-' + a.id;
+      case 'readMethod': return 'method-' + a.id;
+      case 'shadowing': return 'shadow-' + a.id;
+      case 'vocabAnswer': return 'vocab';
+      case 'grammarAnswer': return 'grammar';
+      case 'writing': return 'writing-' + a.wk;
+      case 'mines': return 'mines';
+    }
+  },
+  counterKey(a) {
+    switch (a.kind) {
+      case 'phonoWord': return 'phono-' + a.cat;
+      case 'interviewAnswer': return 'interview';
+      case 'listenNews': return 'news';
+      case 'mines': return 'mines';
+      case 'writing': return a.wk === 'synthese' ? 'writing-synthese' : (a.wk === 'intro' ? null : 'writing-b');
+      case 'session': return 'session';
+    }
+    return null;
+  },
+  isWeak(a) { return a.kind === 'phonoWord' || a.kind === 'shadowing' || (a.kind === 'vocabAnswer' && a.spoken); },
+  freeRepeats(a) { return { phonoWord: 12, interviewAnswer: 6, session: 2, vocabAnswer: 40, grammarAnswer: 30, writing: 3 }[a.kind] || 1; },
+  label(a) {
+    switch (a.kind) {
+      case 'listenSubject': return "Écoute d'un sujet";
+      case 'session': return `Séance palier ${a.palier}` + (a.success ? ' réussie' : '');
+      case 'interviewAnswer': return "Question d'entretien";
+      case 'phonoWord': return 'Prononciation';
+      case 'listenNews': return 'Journal écouté';
+      case 'readMethod': return 'Méthode';
+      case 'shadowing': return 'Shadowing';
+      case 'vocabAnswer': return a.spoken ? 'Mot dit à voix haute' : 'Mot de vocabulaire';
+      case 'grammarAnswer': return 'Grammaire';
+      case 'writing': return WritingKinds[a.wk].label;
+      case 'mines': return 'Oral Mines-Télécom';
+    }
+  }
+};
+
+const Rewards = {
+  xpPerBooster: 40,
+  streakMilestones: [3, 7, 14, 30, 60, 100],
+  copiesToEvolve: [2, 4],
+  xp(a, repeatIndex, doubled) {
+    let v = Activity.baseXP(a);
+    if (Activity.isWeak(a)) v *= 2;
+    const extra = repeatIndex - (Activity.freeRepeats(a) - 1);
+    if (extra > 0) v /= 2 ** extra;
+    if (doubled) v *= 2;
+    return Math.round(v);
+  },
+  level(xp) { let level = 1, floor = 0, step = 100; while (xp >= floor + step) { floor += step; level++; step += 100; } return { level, current: xp - floor, next: step }; },
+  rarityRoll(r) { return r < 0.05 ? 'legendary' : r < 0.30 ? 'rare' : 'common'; },
+  openBooster(creatures, owned) {
+    const picked = [], newIDs = new Set();
+    for (let i = 0; i < 3; i++) {
+      const rarity = this.rarityRoll(Math.random());
+      let pool = creatures.filter(c => c.rarity === rarity && !picked.includes(c));
+      if (!pool.length) pool = creatures.filter(c => !picked.includes(c));
+      const unseen = pool.filter(c => !(owned[c.id] > 0));
+      const src = (unseen.length && Math.random() < 0.6) ? unseen : pool;
+      if (!src.length) continue;
+      const c = pick(src);
+      picked.push(c);
+      if (!(owned[c.id] > 0)) newIDs.add(c.id);
+    }
+    const bonus = Math.random();
+    return { creatures: picked, newIDs, joker: bonus < 0.12, doubleXP: bonus >= 0.12 && bonus < 0.27 };
+  },
+  wpm(transcript, seconds) {
+    if (seconds < 20) return null;
+    const words = transcript.trim().split(/\s+/).filter(Boolean).length;
+    return words ? words / (seconds / 60) : null;
+  }
+};
+
+// ---------- Progression ----------
+const defProgress = () => ({
+  totalXP: 0, xpByDay: {}, dailyGoal: 50, streak: 0, bestStreak: 0, lastGoalDay: null, jokers: 1,
+  boosterGauge: 0, boostersToOpen: 1, collection: {}, doubleXPUntil: 0, palier: 1, sessions: [], subjects: {},
+  repeatsDay: '', repeats: {}, recent: [], milestonesGiven: [], counters: {}, stages: {}
+});
+
+const P = {
+  state: Store.load('progress', defProgress),
+  listeners: [],
+  save() { Store.save('progress', this.state); },
+  reset() { this.state = defProgress(); this.save(); },
+  get today() { return DayKey.key(); },
+  get todayXP() { return this.state.xpByDay[this.today] || 0; },
+  get goalProgress() { return Math.min(1, this.todayXP / Math.max(1, this.state.dailyGoal)); },
+  get doubleXPActive() { return (this.state.doubleXPUntil || 0) > Date.now(); },
+  get currentStreak() {
+    const last = this.state.lastGoalDay; if (!last) return 0;
+    const gap = DayKey.between(last, this.today);
+    if (gap <= 1) return this.state.streak;
+    return (gap - 1) <= this.state.jokers ? this.state.streak : 0;
+  },
+  get level() { return Rewards.level(this.state.totalXP); },
+  status(id) { return Object.assign({ listens: 0, done: false, review: false, unlocked: false }, this.state.subjects[id] || {}); },
+  setStatus(id, s) { this.state.subjects[id] = s; },
+  successes(p) { return this.state.sessions.filter(s => s.palier === p && s.success).length; },
+  get canLevelUpPalier() { return this.state.palier < 5 && this.successes(this.state.palier) >= 3; },
+
+  record(a) {
+    const s = this.state;
+    if (s.repeatsDay !== this.today) { s.repeatsDay = this.today; s.repeats = {}; }
+    const k = Activity.repeatKey(a);
+    const n = s.repeats[k] || 0;
+    s.repeats[k] = n + 1;
+    const ck = Activity.counterKey(a);
+    if (ck) s.counters[ck] = (s.counters[ck] || 0) + 1;
+    return this.addXP(Rewards.xp(a, n, this.doubleXPActive), Activity.label(a));
+  },
+  addXP(xp, label) {
+    const s = this.state, before = this.todayXP;
+    s.totalXP += xp;
+    s.xpByDay[this.today] = (s.xpByDay[this.today] || 0) + xp;
+    s.recent.unshift({ label, xp, date: Date.now() });
+    s.recent = s.recent.slice(0, 30);
+    let boosters = 0;
+    s.boosterGauge += xp;
+    while (s.boosterGauge >= Rewards.xpPerBooster) { s.boosterGauge -= Rewards.xpPerBooster; boosters++; }
+    let goal = false;
+    if (before < s.dailyGoal && this.todayXP >= s.dailyGoal) { goal = true; boosters += 1 + this.registerGoalDay(); }
+    s.boostersToOpen += boosters;
+    this.save();
+    const gain = { xp, label, boosters, goal };
+    if (xp > 0) UI.toast(gain);
+    return gain;
+  },
+  registerGoalDay() {
+    const s = this.state, day = this.today;
+    if (s.lastGoalDay) {
+      const gap = DayKey.between(s.lastGoalDay, day);
+      if (gap === 0) return 0;
+      if (gap === 1) s.streak++;
+      else if (gap - 1 <= s.jokers) { s.jokers -= gap - 1; s.streak++; }
+      else { s.streak = 1; s.milestonesGiven = []; }
+    } else s.streak = 1;
+    s.lastGoalDay = day;
+    s.bestStreak = Math.max(s.bestStreak, s.streak);
+    let extra = 0;
+    for (const m of Rewards.streakMilestones) {
+      if (s.streak >= m && !s.milestonesGiven.includes(m)) { s.milestonesGiven.push(m); extra++; if (m >= 7) s.jokers++; }
+    }
+    return extra;
+  },
+  openBooster() {
+    const s = this.state;
+    if (s.boostersToOpen <= 0) return null;
+    const r = Rewards.openBooster(C.creatures, s.collection);
+    s.boostersToOpen--;
+    for (const c of r.creatures) { s.collection[c.id] = (s.collection[c.id] || 0) + 1; if (!s.stages[c.id]) s.stages[c.id] = 1; }
+    if (r.joker) s.jokers++;
+    if (r.doubleXP) s.doubleXPUntil = Date.now() + 20 * 60 * 1000;
+    this.save();
+    return r;
+  },
+  setDailyGoal(x) { this.state.dailyGoal = x; this.save(); },
+  markListened(id) { const s = this.status(id); s.listens++; this.setStatus(id, s); this.record({ kind: 'listenSubject', id }); },
+  toggleReview(id) { const s = this.status(id); s.review = !s.review; this.setStatus(id, s); this.save(); },
+  unlockText(id) { const s = this.status(id); s.unlocked = true; this.setStatus(id, s); this.save(); },
+  logSession(log) {
+    this.state.sessions.unshift(log);
+    const s = this.status(log.subjectID); s.done = true; s.unlocked = true; this.setStatus(log.subjectID, s);
+    let gain = this.record({ kind: 'session', palier: log.palier, success: log.success });
+    if (log.wpm && log.wpm >= 115 && log.wpm <= 165) {
+      this.state.counters.wpm = (this.state.counters.wpm || 0) + 1;
+      gain = this.addXP(10, `Bon débit (${Math.round(log.wpm)} mots/min)`);
+    }
+    return gain;
+  },
+  levelUpPalier() { if (!this.canLevelUpPalier) return; this.state.palier++; this.state.boostersToOpen++; this.save(); },
+  stage(c) { return this.state.stages[c.id] || 0; },
+  evolve(c) {
+    const s = this.stage(c); if (s < 1 || s >= 3) return;
+    this.state.stages[c.id] = s + 1; this.save();
+    this.addXP(20 * s, `${c.names[s]} a évolué`);
+  }
+};
+
+// ---------- Vocabulaire (répétition espacée) ----------
+const SRS = {
+  intervals: [0, 1, 2, 4, 8, 16, 32], newPerSession: 8, maxPerSession: 20,
+  key(deck, w) { return `${deck}|${w.en}`; },
+  answer(st, correct, today) {
+    st = Object.assign({ box: 0, due: '', seen: 0, misses: 0 }, st);
+    st.seen++;
+    if (correct) st.box = Math.min(this.intervals.length - 1, st.box + 1); else { st.box = 1; st.misses++; }
+    st.due = DayKey.add(today, this.intervals[st.box]);
+    return st;
+  },
+  isDue(st, today) { return st.box > 0 && st.due <= today; }
+};
+
+const defStudy = () => ({ words: {}, grammarBest: {}, grammarMisses: {}, journalWords: [] });
+const S = {
+  state: Store.load('study', defStudy),
+  save() { Store.save('study', this.state); },
+  get today() { return DayKey.key(); },
+  get allDecks() {
+    const d = Object.assign({}, C.vocab);
+    if (this.state.journalWords.length) d.journal = { title: 'Mots du journal', icon: 'newspaper', words: this.state.journalWords };
+    return d;
+  },
+  answer(card, correct) { this.state.words[card.id] = SRS.answer(this.state.words[card.id], correct, this.today); this.save(); },
+  session(deck) {
+    const decks = this.allDecks, today = this.today, states = this.state.words;
+    const keys = deck ? [deck] : [...Labels.deckOrder, 'journal'].filter(k => decks[k]);
+    const due = [], fresh = [];
+    for (const k of keys) for (const w of (decks[k]?.words || [])) {
+      const c = { deck: k, word: w, id: SRS.key(k, w) };
+      const st = states[c.id];
+      if (st && st.box > 0) { if (SRS.isDue(st, today)) due.push(c); } else fresh.push(c);
+    }
+    due.sort((a, b) => (states[a.id].due || '').localeCompare(states[b.id].due || ''));
+    const dueCut = due.slice(0, SRS.maxPerSession);
+    const room = Math.max(0, Math.min(SRS.newPerSession, SRS.maxPerSession - dueCut.length));
+    return shuffle([...dueCut, ...fresh.slice(0, room)]);
+  },
+  hasJournalWord(w) { return this.state.journalWords.some(x => x.en === w.en); },
+  addJournalWords(ws) { for (const w of ws) if (!this.hasJournalWord(w)) this.state.journalWords.push(w); this.save(); },
+  dueCount(deck) { return Object.entries(this.state.words).filter(([k, v]) => (!deck || k.startsWith(deck + '|')) && SRS.isDue(v, this.today)).length; },
+  learned(deck) { return Object.entries(this.state.words).filter(([k, v]) => k.startsWith(deck + '|') && v.box >= 3).length; },
+  started(deck) { return Object.entries(this.state.words).filter(([k, v]) => k.startsWith(deck + '|') && v.box > 0).length; },
+  recordGrammar(id, score, misses) {
+    this.state.grammarBest[id] = Math.max(this.state.grammarBest[id] || 0, score);
+    this.state.grammarMisses[id] = (this.state.grammarMisses[id] || 0) + misses;
+    this.save();
+  }
+};
+
+const Match = {
+  words(s, extra = "'") { return String(s || '').toLowerCase().replace(/’/g, "'").split(extra === "'-" ? /[^\p{L}'\-]+/u : /[^\p{L}']+/u).filter(Boolean); },
+  spoken(en) { return en.split(' (')[0].split(' / ')[0].trim(); },
+  vocab(heard, expected) {
+    const skip = new Set(['to', 'a', 'an', 'the', 'of', 'sb', 'something', 'someone']);
+    const target = this.words(this.spoken(expected), "'-").filter(w => !skip.has(w));
+    const h = new Set(this.words(heard, "'-"));
+    return target.length > 0 && target.every(w => h.has(w));
+  },
+  phono(heard, expected) {
+    const h = this.words(heard);
+    const target = this.words(expected.split('. ')[0]);
+    return target.length > 0 && target.every(w => h.includes(w));
+  }
+};
+
+// ---------- Écrits ----------
+const Checklists = {
+  synthese: ['Un titre personnel, qui ne recopie pas la question', "Une introduction courte qui présente le dossier et pose une problématique", '2 ou 3 parties problématisées (pas de plan oui/non ni avantages/inconvénients)', "Chaque paragraphe s'ouvre sur son idée principale", "Les 5 documents sont cités, et l'image est analysée", 'Aucune opinion personnelle, aucun copier-coller des documents', 'Une conclusion sans pronostic', 'Le nombre de mots, titre compris, est indiqué à la fin'],
+  essay: ["J'ai noté mes idées AVANT de lire le texte", 'Intro en 3 phrases (40 à 50 mots) : accroche, reformulation, annonce', "Un paragraphe par idée, ouvert par sa phrase-clé, avec un exemple précis (nom, date, pays)", 'Je réponds vraiment à la question, avec des nuances', 'Pas de we ni de you, pas de registre familier', 'Conclusion qui répond puis ouvre (sans To conclude, Finally, In a nutshell)', 'Nombre de mots indiqué (200 à 220)'],
+  contraction: ["J'ai repéré la thèse et la progression du texte français", "Je suis l'ordre du texte, sans ajouter d'idée ni d'exemple", 'Je reformule en anglais, sans traduire mot à mot', 'Connecteurs logiques entre les idées', 'Nombre de mots indiqué (130 ± 10 %)']
+};
+Checklists.intro = Checklists.synthese;
+
+const SyntheseSubjects = ['2025 · Sleeper trains across Europe and beyond: the future of traveling?', '2024 · Wearable technology in sport and health', '2023 · The Commonwealth Games and the Commonwealth', '2021 · Space exploration', 'Sujet libre (un dossier de ton prof)'];
+
+const WritingCheck = {
+  wordCount(s) { return (s || '').split(/[\s—]+/).filter(t => /[\p{L}\p{N}]/u.test(t)).length; },
+  total(d) { return this.wordCount(d.body) + (WritingKinds[d.kind].titleCounts ? this.wordCount(d.title) : 0); },
+  docs(text) { const l = (text || '').toLowerCase(), f = new Set(); for (let n = 1; n <= 5; n++) if (new RegExp(`\\b(document|doc\\.?)\\s*${n}\\b`).test(l)) f.add(n); return f; },
+  rules: [
+    ['\\bto what extend\\b', '« to what extent » (avec un t)'],
+    ['\\bthe problematic\\b', '« problematic » est un adjectif : dis « the issue » ou « the question »'],
+    ['\\binformations\\b', '« information » est indénombrable'],
+    ['\\badvices\\b', '« advice » est indénombrable'],
+    ['\\bresearches\\b', '« research » est indénombrable'],
+    ['\\bscientifics\\b', '« scientists »'],
+    ['\\bpersons\\b', '« people »'],
+    ['\\bpoliticals\\b', '« politicians »'],
+    ['\\bsocial medias\\b', '« social media », sans s'],
+    ['\\bthe medias\\b', '« the media »'],
+    ['\\bdepends? of\\b', '« depend on »'],
+    ['\\bresponsible of\\b', '« responsible for »'],
+    ['\\bsince [a-z0-9 ]+ ago\\b', '« for + durée » ou « since + date », jamais « since … ago »'],
+    ['\\bsince (few|several|many|\\d+) (years|months|decades)\\b', 'durée : « for … years », pas « since »'],
+    ['\\bas says (the )?(document|doc)', '« as document 1 says » ou « according to document 1 »'],
+    ['\\bthe nasa\\b', '« NASA », sans article'],
+    ['\\bfutur\\b', '« the future »'],
+    ['\\ban? (infography|photography|graphic)\\b', '« an infographic », « a photograph », « a graph »'],
+    ['\\ballows? to\\b', '« allow someone to do » ou « make it possible to »'],
+    ['\\bcan (\\w+s)\\b', 'après « can », base verbale sans -s'],
+    ['\\bwill to\\b', '« will » + base verbale, sans « to »'],
+    ['\\beconomical\\b', '« economic » (lié à l\'économie) ; « economical » = économe'],
+    ['\\bactually\\b', '« actually » = en fait ; « actuellement » = currently'],
+    ['\\b(gonna|wanna|way better|stuff)\\b', 'registre familier'],
+    ['\\bin a nutshell\\b', "formule de conclusion que le jury n'aime pas"],
+    ['\\bon the one hand\\b', 'usé selon le jury : préfère « While… » ou « Admittedly… »']
+  ],
+  essayOnly: [['\\b(we|you|our|your)\\b', 'pas de « we » ni de « you » dans l\'essay'], ['\\b(to conclude|finally)\\b', 'le jury déconseille ces formules de conclusion']],
+  issues(text, kind) {
+    const lower = ' ' + (text || '').toLowerCase() + ' ';
+    const out = [];
+    const okCan = ['is', 'has', 'was', 'this', 'us', 'its', 'access', 'focus', 'process', 'discuss', 'address', 'always', 'perhaps'];
+    for (const [p, advice] of [...this.rules, ...(kind === 'essay' ? this.essayOnly : [])]) {
+      const m = lower.match(new RegExp(p));
+      if (!m) continue;
+      if (p.startsWith('\\bcan ') && okCan.includes(m[0].replace('can ', ''))) continue;
+      out.push({ match: m[0].trim(), advice });
+    }
+    return out;
+  },
+  prompt(d) {
+    const k = WritingKinds[d.kind];
+    const bareme = d.kind === 'essay' ? "le barème de l'essay de l'écrit B de la banque PT (/20 : langue 12, structure 4, contenu 4)"
+      : d.kind === 'contraction' ? "les attentes de la contraction de l'écrit B de la banque PT (130 mots ± 10 %, fidélité au texte, langue)"
+        : "le barème de l'écrit A de la banque PT (/50 : langue 20, méthode 15, compréhension-restitution 15)";
+    return `Corrige mon ${k.label} selon ${bareme}. Donne une note estimée, les 5 fautes de langue les plus graves avec la correction, et 3 conseils de méthode.\nSujet : ${d.prompt}\nNombre de mots : ${this.total(d)}\n${d.title ? 'Titre : ' + d.title + '\n' : ''}\n${d.body}`;
+  }
+};
+
+const W = {
+  drafts: Store.load('writing', () => ({ list: [] })).list,
+  save() { Store.save('writing', { list: this.drafts }); },
+  get(id) { return this.drafts.find(d => d.id === id); },
+  create(kind, prompt) { const d = { id: uid(), kind, prompt, title: '', body: '', started: Date.now(), finished: null }; this.drafts.unshift(d); this.save(); return d; },
+  remove(id) { this.drafts = this.drafts.filter(d => d.id !== id); this.save(); }
+};
+
+const Misc = { state: Store.load('misc', () => ({ essayIdeas: {}, reminders: { morning: 7, evening: 19 } })), save() { Store.save('misc', this.state); } };
+
+// ---------- Journal ----------
+const Journal = {
+  base: 'https://raw.githubusercontent.com/Newayys/anglais-pt-journal/main/',
+  index: null, days: {}, loading: false, error: null, lastCheck: 0, wordMap: {},
+  cacheLoad() {
+    try {
+      const c = JSON.parse(localStorage.getItem('apt.journal') || 'null');
+      if (c) { this.index = c.index; this.days = c.days || {}; this.buildWordMap(); }
+    } catch { }
+  },
+  cacheSave() { try { localStorage.setItem('apt.journal', JSON.stringify({ index: this.index, days: this.days })); } catch { } },
+  buildWordMap() {
+    this.wordMap = {};
+    for (const d of this.index?.days || []) for (const w of d.words || []) {
+      const m = w.match(/v_([0-9a-f]{12})\.mp3$/); if (m) this.wordMap[m[1]] = this.base + w;
+    }
+  },
+  get list() { return (this.index?.days || []).slice(0, 14).filter(r => this.days[r.date]); },
+  get latest() { const l = this.list; return l.length ? this.days[l[0].date] : null; },
+  audioURL(date) { const r = (this.index?.days || []).find(d => d.date === date); return r ? this.base + r.audio : null; },
+  async refresh(force) {
+    if (this.loading) return;
+    if (!force && Date.now() - this.lastCheck < 15 * 60 * 1000) return;
+    this.loading = true; this.error = null; UI.refresh();
+    try {
+      const r = await fetch(this.base + 'index.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const index = await r.json();
+      for (const ref of index.days.slice(0, 14)) {
+        if (this.days[ref.date]) continue;
+        const dr = await fetch(this.base + ref.data);
+        if (dr.ok) this.days[ref.date] = await dr.json();
+      }
+      const keep = new Set(index.days.slice(0, 14).map(d => d.date));
+      for (const k of Object.keys(this.days)) if (!keep.has(k)) delete this.days[k];
+      this.index = index; this.buildWordMap(); this.cacheSave();
+      // Pré-charge l'audio de la dernière édition pour l'écoute hors ligne.
+      if (index.days[0] && 'caches' in window) caches.open('apt-runtime').then(c => c.add(this.base + index.days[0].audio)).catch(() => { });
+    } catch (e) {
+      this.error = this.latest ? "Pas de nouvelle édition téléchargée. Tu peux écouter les éditions déjà enregistrées." : "Le journal n'a pas pu être téléchargé. Vérifie ta connexion.";
+    }
+    this.loading = false; this.lastCheck = Date.now(); UI.refresh();
+  }
+};
+Journal.cacheLoad();
+
+// ---------- Audio ----------
+const VoiceBank = {
+  key(text) { return sha1hex(String(text).trim()).slice(0, 12); },
+  url(text) {
+    const k = this.key(text);
+    if (C.voiceKeys.has(k)) return `voices/v_${k}.mp3`;
+    return Journal.wordMap[k] || null;
+  },
+  has(text) { return !!this.url(text); }
+};
+
+const Speaker = {
+  el: new Audio(),
+  say(text) {
+    const u = VoiceBank.url(text);
+    if (!u) return false;
+    Player.pauseForVoice();
+    this.el.pause(); this.el.src = u; this.el.currentTime = 0;
+    this.el.play().catch(() => { });
+    return true;
+  },
+  sayThen(first, second, delay = 2200) {
+    if (this.say(first)) setTimeout(() => this.say(second), delay); else this.say(second);
+  }
+};
+
+const Player = {
+  el: new Audio(), id: null, title: '', rate: 1, onFinish: null,
+  init() {
+    this.el.preload = 'auto';
+    this.el.addEventListener('ended', () => { const id = this.id; UI.refresh(); if (id) this.finished(id); });
+    ['play', 'pause'].forEach(ev => this.el.addEventListener(ev, () => UI.refresh()));
+    this.el.addEventListener('loadedmetadata', () => UI.tickNow());
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.setActionHandler('play', () => this.el.play());
+      navigator.mediaSession.setActionHandler('pause', () => this.el.pause());
+      navigator.mediaSession.setActionHandler('seekbackward', () => this.skip(-10));
+      navigator.mediaSession.setActionHandler('seekforward', () => this.skip(10));
+    }
+  },
+  load(id, title, url) {
+    this.id = id; this.title = title; this.el.src = url; this.el.playbackRate = this.rate;
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Anglais PT', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  },
+  toggle(id, title, url) {
+    if (id && this.id !== id) this.load(id, title, url);
+    if (this.el.paused) { Speaker.el.pause(); this.el.playbackRate = this.rate; this.el.play().catch(e => UI.alert("L'audio n'a pas pu démarrer : " + e.message)); }
+    else this.el.pause();
+  },
+  pause() { this.el.pause(); },
+  pauseForVoice() { if (!this.el.paused) this.el.pause(); },
+  get playing() { return !this.el.paused && !!this.id; },
+  get position() { return this.el.currentTime || 0; },
+  get duration() { return isFinite(this.el.duration) ? this.el.duration : 0; },
+  seek(t) { this.el.currentTime = t; },
+  skip(d) { this.el.currentTime = clamp(this.el.currentTime + d, 0, this.duration || 1e9); },
+  setRate(r) { this.rate = r; this.el.playbackRate = r; },
+  finished(id) {
+    if (id.startsWith('n') || id.startsWith('j-')) P.record({ kind: 'listenNews', id });
+    else P.markListened(id);
+  }
+};
+
+// Reconnaissance vocale de Safari (si elle est disponible) + enregistrement du micro.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+class Recorder {
+  constructor(onChange) {
+    this.onChange = onChange || (() => UI.refresh());
+    this.isRecording = false; this.elapsed = 0; this.url = null; this.transcript = null; this.note = null;
+    this.denied = false; this.playing = false; this.listening = false;
+  }
+  async start({ record = true, recognize = true, continuous = true } = {}) {
+    Player.pause();
+    this.transcript = null; this.note = null; this.url = null; this.elapsed = 0; this.parts = []; this.interim = '';
+    this.wantRecognize = recognize && !!SR;
+    if (record) {
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const type = ['audio/mp4', 'audio/webm', ''].find(t => !t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t)));
+        this.mr = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
+        this.chunks = [];
+        this.mr.ondataavailable = e => e.data.size && this.chunks.push(e.data);
+        this.mr.onstop = () => {
+          const blob = new Blob(this.chunks, { type: this.mr.mimeType || 'audio/mp4' });
+          this.url = URL.createObjectURL(blob);
+          this.stream.getTracks().forEach(t => t.stop());
+          this.onChange();
+        };
+        this.mr.start(1000);
+      } catch (e) {
+        this.denied = true; this.onChange(); return false;
+      }
+    }
+    this.t0 = Date.now(); this.isRecording = true;
+    this.timer = setInterval(() => { this.elapsed = (Date.now() - this.t0) / 1000; }, 250);
+    if (this.wantRecognize) this.startRecognition(continuous);
+    else if (recognize && !SR) this.note = "La reconnaissance vocale n'est pas disponible ici : réécoute-toi pour juger.";
+    this.onChange();
+    return true;
+  }
+  startRecognition(continuous) {
+    try {
+      const r = new SR();
+      r.lang = 'en-GB'; r.continuous = continuous; r.interimResults = true; r.maxAlternatives = 3;
+      r.onresult = e => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const res = e.results[i];
+          if (res.isFinal) this.parts.push(res[0].transcript); else interim += res[0].transcript;
+          if (!continuous && res.isFinal) this.alts = Array.from(res).map(a => a.transcript);
+        }
+        this.interim = interim;
+      };
+      r.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.note = "Reconnaissance vocale refusée : autorise-la dans Réglages › Safari, ou juge-toi en te réécoutant."; this.wantRecognize = false; }
+      };
+      r.onend = () => {
+        this.listening = false;
+        if (this.isRecording && this.wantRecognize && continuous) { setTimeout(() => { if (this.isRecording) this.startRecognition(true); }, 200); }
+        else if (!continuous && this.isRecording) this.stop();
+        else this.finishTranscript();
+      };
+      r.start(); this.rec = r; this.listening = true;
+    } catch (e) { this.note = 'Reconnaissance vocale impossible ici.'; }
+  }
+  finishTranscript() {
+    const t = (this.parts.join(' ') + ' ' + (this.interim || '')).replace(/\s+/g, ' ').trim();
+    this.transcript = t || (this.wantRecognize ? '' : null);
+    if (this.wantRecognize && !t && !this.note) this.note = "Rien n'a été compris (parle plus près du micro).";
+    this.onChange();
+  }
+  stop() {
+    if (!this.isRecording) return;
+    this.isRecording = false; clearInterval(this.timer); this.elapsed = (Date.now() - this.t0) / 1000;
+    if (this.mr && this.mr.state !== 'inactive') this.mr.stop();
+    if (this.rec && this.listening) { try { this.rec.stop(); } catch { } setTimeout(() => { if (this.transcript === null) this.finishTranscript(); }, 1500); }
+    else if (this.wantRecognize) this.finishTranscript();
+    this.onChange();
+  }
+  get live() { return ((this.parts || []).join(' ') + ' ' + (this.interim || '')).trim(); }
+  togglePlayback() {
+    if (!this.url) return;
+    if (!this.audio) { this.audio = new Audio(); this.audio.onended = () => { this.playing = false; this.onChange(); }; }
+    if (this.playing) { this.audio.pause(); this.playing = false; }
+    else { Player.pause(); this.audio.src = this.url; this.audio.play(); this.playing = true; }
+    this.onChange();
+  }
+  dispose() { if (this.isRecording) this.stop(); if (this.audio) this.audio.pause(); }
+}
+
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).then(() => true, () => fallbackCopy(t));
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t) {
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } ta.remove(); return ok;
+}
+
+// Sauvegarde / restauration de toute la progression (au cas où Safari efface les données).
+const Backup = {
+  dump() { return JSON.stringify({ v: 1, date: new Date().toISOString(), progress: P.state, study: S.state, writing: W.drafts, misc: Misc.state }); },
+  restore(txt) {
+    const d = JSON.parse(txt);
+    if (!d || !d.progress) throw new Error('fichier invalide');
+    P.state = Object.assign(defProgress(), d.progress); P.save();
+    S.state = Object.assign(defStudy(), d.study || {}); S.save();
+    W.drafts = d.writing || []; W.save();
+    if (d.misc) { Misc.state = Object.assign(Misc.state, d.misc); Misc.save(); }
+  }
+};

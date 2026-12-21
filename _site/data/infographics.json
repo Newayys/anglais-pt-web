@@ -1,0 +1,20 @@
+[
+ {"id":"g1","theme":"climat","title":"Paris to Geneva: train or plane?","subtitle":"Cheapest round trip found for late January 2024","unit":"€","bars":[{"label":"Train (luggage included)","value":63},{"label":"Plane (before fees)","value":148}],"source":"The New York Times, 4 January 2024",
+  "roleplay":"You work for a student union. Convince the other students in your class to take the train, not the plane, for this year's trip to Geneva.",
+  "questions":["What does this chart show, in one sentence?","Why do you think many people still choose the plane?","Should short-haul flights be banned when a train exists?"]},
+ {"id":"g2","theme":"uk","title":"Migration to and from the UK","subtitle":"Latest annual figures, published December 2026","unit":"thousand people","bars":[{"label":"Moved to the UK","value":738},{"label":"Left the UK","value":661},{"label":"Net migration","value":77}],"source":"The Spectator, Portrait of the week, December 2026",
+  "roleplay":"You are a journalist on a British radio show. Explain these figures to listeners who believe that immigration keeps rising.",
+  "questions":["What surprised you in these figures?","Why do you think so many people are leaving the UK?","Is immigration a problem or an opportunity for a country?"]},
+ {"id":"g3","theme":"social","title":"Australia's social media ban, one year on","subtitle":"Ban on accounts for under-16s since 10 December 2025","unit":"","bars":[{"label":"Accounts removed in the first weeks (millions)","value":4.7},{"label":"Teens still on social media after 3 months (out of 10)","value":8}],"source":"Al Jazeera, 9 December 2026",
+  "roleplay":"You are a French MP. A parent asks you whether France's ban for under-15s will really work. Answer them.",
+  "questions":["Why is it so easy to get around such a ban?","Who should protect teenagers online: parents, platforms or the state?","Would you have accepted this ban at fourteen?"]},
+ {"id":"g4","theme":"societe","title":"France, Saturday 19 December 2026","subtitle":"Cost-of-living protests across the country","unit":"people","bars":[{"label":"Police officers and gendarmes deployed","value":70000},{"label":"Protesters (Interior Ministry)","value":73000},{"label":"Provisional arrests by 5 pm","value":370}],"source":"Connexion France, 19 December 2026",
+  "roleplay":"You are the mayor of a French city. A shopkeeper complains that the protests have ruined his Christmas sales. Talk to him.",
+  "questions":["What does the number of police officers tell you?","Is it legitimate to ban demonstrations in city centres?","Why is the cost of living such an explosive issue?"]},
+ {"id":"g5","theme":"climat","title":"Solar power in the United States","subtitle":"Installed capacity, and the industry's forecast","unit":"gigawatts","bars":[{"label":"Installed in 2026","value":300},{"label":"Forecast in five years","value":600}],"source":"Carbon Brief, 9 December 2026 (SEIA and Wood Mackenzie)",
+  "roleplay":"You sell solar panels in Texas. Convince a farmer who thinks solar energy is only for environmentalists.",
+  "questions":["Why is solar growing even in a country whose government promotes oil?","What are the limits of solar energy?","Should France invest more in solar or in nuclear?"]},
+ {"id":"g6","theme":"climat","title":"Electricity in France","subtitle":"Share of electricity produced by nuclear power","unit":"%","bars":[{"label":"Nuclear","value":70},{"label":"All other sources","value":30}],"source":"Al Jazeera, via Carbon Brief, 9 December 2026",
+  "roleplay":"You are a French engineer at an international conference. A German colleague says nuclear power is dangerous and outdated. Answer him.",
+  "questions":["Is this a strength or a weakness for France?","What could climate change do to nuclear power plants?","Would you work in the nuclear industry?"]}
+]

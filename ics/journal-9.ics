@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Anglais PT//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:anglaispt-journal@web
+DTSTAMP:20261221T000000Z
+DTSTART;TZID=Europe/Paris:20261222T091500
+DURATION:PT10M
+RRULE:FREQ=DAILY
+SUMMARY:Anglais PT : le journal du matin
+DESCRIPTION:5 brèves en anglais à écouter sur le trajet.
+URL:https://newayys.github.io/anglais-pt-web/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anglais PT : le journal du matin
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

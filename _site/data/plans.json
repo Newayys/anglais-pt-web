@@ -1,0 +1,207 @@
+{
+ "order": "Pour choisir en 10 secondes, pose-toi les questions dans cet ordre : 1. Quelqu'un décide, interdit, taxe, oblige ou juge ? Plan Décision. 2. Sinon, quelqu'un défend ou attaque une position avec force (tribune, accusation, audition) ? Plan Débat. 3. Sinon, il y a une nouvelle technologie ou une découverte ? Plan Innovation. 4. Sinon : plan Tendance, qui marche aussi comme plan de secours. Rapport du jury 2026 : la problématique doit être une vraie question ouverte (pas oui / non), le commentaire doit réagir à l'angle précis du document (surtout sur l'IA et les réseaux sociaux, où le jury voit beaucoup de commentaires plaqués), et les exemples doivent venir surtout du monde anglophone (Royaume-Uni, États-Unis). Règle anti-résumé : dans chaque axe, une phrase tremplin tirée du document, puis un exemple extérieur, puis une nuance.",
+ "plans": {
+  "M": {
+   "name": "Décision",
+   "t": "Une décision : est-ce que ça peut marcher ?",
+   "spot": "Une loi, une interdiction, une taxe, un verdict, une promesse politique. Mots repères : ban, law, fee, tax, scheme, pledge, verdict, to approve, to crack down.",
+   "prob": "This raises a broader question: what problem is this measure really trying to solve, and how far can it go?",
+   "a1": {
+    "t": "Pourquoi cette décision : le problème qu'elle veut régler",
+    "q": [
+     "Quel problème veut-elle régler ?",
+     "Pourquoi maintenant : un drame, un chiffre, une élection ?",
+     "Qui la réclamait, et qui s'y oppose ?"
+    ],
+    "p": [
+     "This decision did not come out of nowhere.",
+     "It responds to a real problem: …",
+     "The timing is no coincidence: …"
+    ]
+   },
+   "a2": {
+    "t": "Ses limites : efficacité, coût, perdants",
+    "q": [
+     "Est-ce facile à contourner ?",
+     "Qui paie, ou qui y perd ?",
+     "Est-ce que ça traite la cause, ou seulement le symptôme ?"
+    ],
+    "p": [
+     "However, the measure has clear limits.",
+     "It may be easy to get around: …",
+     "It tackles the symptoms rather than the causes."
+    ]
+   },
+   "c": "To conclude, this measure is a step in the right direction, but it will not be enough on its own. The real question may be who should act: the state, companies or individuals? That's the end of my commentary.",
+   "ex": {
+    "id": "24012",
+    "prob": "What problem is the e-scooter ban really trying to solve, and how far can it go?",
+    "a1": "Un vrai problème : accidents, trottoirs encombrés, et une demande des habitants (près de 90 % pour au référendum). C'est cohérent avec la politique de Paris contre l'encombrement des rues (en 2024, Paris a voté le triplement du stationnement des SUV).",
+    "a2": "Mais seulement 7,5 % des habitants ont voté, et les trottinettes privées restent autorisées. On supprime surtout un transport bon marché et peu polluant pour les jeunes et les touristes. On traite le symptôme (le désordre) plutôt que la cause (le partage de l'espace public).",
+    "c": "The real question may be how cities can share public space between cars, bikes and pedestrians."
+   },
+   "trap": "Pas de partie « solutions ». Ne dis pas juste « c'est bien » ou « c'est mal » : montre pourquoi la décision existe, puis ce qui l'empêche de marcher."
+  },
+  "I": {
+   "name": "Innovation",
+   "t": "Une innovation : vrai progrès ou mirage ?",
+   "spot": "Une nouvelle technologie, une découverte, une première mondiale, une start-up, une mission spatiale. Mots repères : breakthrough, first, launch, start-up, AI, chip, rocket, to develop.",
+   "prob": "This raises a broader question: what does [the innovation] really change, and who should set its limits?",
+   "a1": {
+    "t": "La promesse : ce que ça change vraiment",
+    "q": [
+     "Quel problème ça résout, et pour qui ?",
+     "Est-ce une vraie rupture ou une simple amélioration ?",
+     "Quelle course, entre pays ou entreprises, y a-t-il derrière ?"
+    ],
+    "p": [
+     "On paper, this is a real breakthrough.",
+     "It could change the lives of …",
+     "This is part of a wider race between …"
+    ]
+   },
+   "a2": {
+    "t": "Les limites : techniques, éthiques, et qui contrôle",
+    "q": [
+     "Est-ce vraiment prêt, ou est-ce un effet d'annonce ?",
+     "Quels risques : erreurs, emplois, vie privée, environnement ?",
+     "Qui fixe les règles : l'entreprise ou l'État ?"
+    ],
+    "p": [
+     "However, we should not believe the hype.",
+     "The technology raises serious ethical questions.",
+     "The real issue is who sets the rules."
+    ]
+   },
+   "c": "To conclude, technology is neither good nor bad in itself: everything depends on how it is regulated. The real question may be whether lawmakers can keep pace with innovation. That's the end of my commentary.",
+   "ex": {
+    "id": "24144",
+    "prob": "What does Neuralink's brain chip really change, and who should set its limits?",
+    "a1": "Une promesse forte : rendre leur autonomie à des personnes paralysées, qui pourraient contrôler un ordinateur par la pensée. Une course entre entreprises de la tech et du médical.",
+    "a2": "Mais un effet d'annonce typique d'Elon Musk : premier implant humain en janvier 2024 seulement, et des enquêtes sur la souffrance des singes testés. Surtout, qui protège les données de notre cerveau ? Même le président de Microsoft dit en 2026 que l'IA « échappe à tout contrôle ».",
+    "c": "The real question may be whether our thoughts will remain private."
+   },
+   "trap": "Ne récite pas la fiche technique. Ne tombe pas dans « la technologie, c'est dangereux » sans nuance : reconnais d'abord la promesse."
+  },
+  "P": {
+   "name": "Tendance",
+   "t": "Une tendance : pourquoi, et qu'est-ce que ça change ?",
+   "spot": "Une enquête, un sondage, des chiffres, des témoignages, mais pas de décision. Mots repères : survey, study, poll, more and more, trend, rise, record, shortage.",
+   "prob": "This raises a broader question: what does [this trend] reveal about our society, and what consequences might it have?",
+   "a1": {
+    "t": "Ce que la tendance révèle : un changement plus profond",
+    "q": [
+     "Prends un fait de la case POUR : pourquoi ça arrive maintenant, et pas il y a 20 ans ?",
+     "Passe-le dans la grille PESTE (politique, économie, société, technologie, écologie).",
+     "Garde les 2 filtres les plus riches : ce sont tes 2 étages."
+    ],
+    "p": [
+     "As the document shows, … (tremplin)",
+     "This is not just about [topic]: it reveals …",
+     "The same shift can be seen in …"
+    ]
+   },
+   "a2": {
+    "t": "Ses conséquences : qui gagne, qui perd, est-ce que ça dure ?",
+    "q": [
+     "Qui gagne, qui perd ?",
+     "Quels risques ou effets pervers ?",
+     "Est-ce que ça va durer, et à quelle condition ?"
+    ],
+    "p": [
+     "Not everyone benefits: …",
+     "However, this trend has a downside: …",
+     "Whether it lasts will depend on …"
+    ]
+   },
+   "c": "To conclude, this trend is a symptom of a deeper change in [our society / the economy]. The real question may be whether … That's the end of my commentary.",
+   "ex": {
+    "id": "24009",
+    "prob": "What does Europe's rail renaissance reveal about our society, and what consequences might it have?",
+    "a1": "Étage 1 (Écologie) : l'écologie devient un critère de consommation. Tremplin : les voyageurs choisissent le train pour le climat. Exemples : la « honte de prendre l'avion » autour de Greta Thunberg, la seconde main avec Vinted. Étage 2 (Politique) : le retour de l'État dans les transports. Tremplin : l'Allemagne et la France investissent. Exemples : l'abonnement allemand à 49 € par mois, la renationalisation des chemins de fer britanniques depuis 2025.",
+    "a2": "Étage 1 (qui gagne, qui perd) : trains pleins et chers, les familles et les zones rurales sans gare restent dépendantes de la voiture. Exemple : les gilets jaunes, partis en 2018 d'une taxe sur le carburant. Étage 2 (est-ce que ça dure) : seulement si l'État suit. Exemples : le Royaume-Uni abandonne en 2023 la branche nord de HS2, l'UE interdit les voitures neuves à essence et diesel en 2035 (annale 23142).",
+    "c": "This renaissance reveals a real shift in values, but its future depends on political choices."
+   },
+   "trap": "Ne liste pas les causes données par le document : c'est du résumé. Le document te sert seulement de tremplin, une phrase par étage."
+  },
+  "T": {
+   "name": "Débat",
+   "t": "Un débat : pourquoi ça divise, et ce qui se joue derrière",
+   "spot": "Une tribune signée ou « The Guardian view », une accusation, une audition, deux camps qui s'opposent, un ton engagé. Mots repères : slams, view, should, accused, hearing, controversy, backlash.",
+   "prob": "This raises a broader question: why does [this issue] spark such a debate, and what is really at stake?",
+   "a1": {
+    "t": "Pourquoi cette position trouve un écho : les faits derrière",
+    "q": [
+     "Quel est son argument principal ?",
+     "Quels faits du document le soutiennent ?",
+     "Quel exemple extérieur va dans son sens ?"
+    ],
+    "p": [
+     "The author has a point.",
+     "This argument is backed by facts: …",
+     "This echoes …"
+    ]
+   },
+   "a2": {
+    "t": "Au-delà de la polémique : l'enjeu caché (argent, politique, valeurs)",
+    "q": [
+     "Que répond l'autre camp ?",
+     "Qu'est-ce que l'auteur oublie ou exagère ?",
+     "Qu'y a-t-il derrière : argent, politique, valeurs ?"
+    ],
+    "p": [
+     "However, this view is one-sided.",
+     "Critics would argue that …",
+     "Behind this controversy lies a deeper issue: …"
+    ]
+   },
+   "c": "To conclude, I partly agree with the author: … but … The real question may be … That's the end of my commentary.",
+   "ex": {
+    "id": "24031",
+    "prob": "Why does the role of social media in harming children spark such a debate, and what is really at stake?",
+    "a1": "Oui en partie : les dégâts sont documentés. Au Royaume-Uni, la mort de Molly Russell a mené à l'Online Safety Act, et la lanceuse d'alerte Frances Haugen a révélé en 2021 que Facebook connaissait les risques d'Instagram pour les ados.",
+    "a2": "Mais les plateformes ne sont pas seules en cause : parents, écoles, et la loi elle-même. L'audition est aussi un spectacle politique. Et les interdictions par âge se contournent : trois mois après la sienne, plus de 8 ados australiens sur 10 étaient toujours en ligne.",
+    "c": "The real question may be whether we should regulate children's access, or the addictive design of the platforms themselves."
+   },
+   "trap": "Ne résume pas la tribune une deuxième fois, et ne fais pas un plan oui / non : le rapport 2026 le reproche. Tu donnes ton avis nuancé en conclusion."
+  }
+ },
+ "finder": {
+  "rule": "Chaque partie = 2 étages. Chaque étage = 1 phrase tremplin tirée du document + 1 idée à toi + 1 ou 2 exemples pris ailleurs.",
+  "peste": [
+   [
+    "Politique",
+    "Qu'est-ce que ça dit du rôle de l'État, des élections, des rivalités entre pays ?"
+   ],
+   [
+    "Économie",
+    "Qui gagne de l'argent ? Qui paie ? Est-ce un nouveau marché ?"
+   ],
+   [
+    "Société",
+    "Un changement de valeurs, de génération ? Une fracture : riches/pauvres, villes/campagnes, hommes/femmes ?"
+   ],
+   [
+    "Technologie",
+    "Est-ce la technologie qui change nos habitudes ? Une dépendance ?"
+   ],
+   [
+    "Écologie",
+    "La planète devient-elle un critère de choix ? Y a-t-il un coût caché ?"
+   ]
+  ],
+  "peste_how": "Partie I : prends un fait de ta case POUR et demande-toi « pourquoi ça arrive maintenant, et pas il y a 20 ans ? ». Cherche tes « parce que » dans les 5 filtres (politique ? économique ? social ? technique ? écologique ?) et garde les 2 qui donnent le plus d'idées : ce sont tes 2 étages. Ça marche pour les 4 plans.",
+  "conseq": [
+   "Qui gagne, qui perd ? (les fractures)",
+   "Quels risques ou effets pervers ?",
+   "Est-ce que ça va durer, et à quelle condition ? (souvent : l'argent ou l'État)"
+  ],
+  "conseq_how": "Partie II : garde 2 de ces 3 questions. Ce sont tes 2 étages.",
+  "where": [
+   "Ta vie quotidienne ou la France",
+   "Le Royaume-Uni ou les États-Unis",
+   "Un joker de l'onglet Actu ou une autre annale"
+  ],
+  "where_how": "Pour l'exemple de chaque étage, demande-toi « où ailleurs ? », dans cet ordre."
+ }
+}

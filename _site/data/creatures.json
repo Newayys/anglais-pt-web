@@ -1,0 +1,527 @@
+[
+ {
+  "id": "hiss",
+  "names": [
+   "Hissy",
+   "Hissbit",
+   "Hisstorm"
+  ],
+  "type": "son",
+  "glyph": "S",
+  "rarity": "common",
+  "metric": "phono-s",
+  "thresholds": [
+   15,
+   40
+  ],
+  "lore": "Il se nourrit des -s de la 3e personne. Chaque -s prononcé au micro le fait grandir.",
+  "say": [
+   "She speaks, he thinks, it works."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "think",
+  "names": [
+   "Thinkit",
+   "Thorntongue",
+   "Thundertheta"
+  ],
+  "type": "son",
+  "glyph": "TH",
+  "rarity": "common",
+  "metric": "phono-th",
+  "thresholds": [
+   15,
+   40
+  ],
+  "lore": "Sa langue passe entre ses dents. Il évolue quand tu réussis tes TH au micro.",
+  "say": [
+   "I think these three things are worth it."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "huff",
+  "names": [
+   "Huffpuff",
+   "Hurlwind",
+   "Hurricorn"
+  ],
+  "type": "son",
+  "glyph": "H",
+  "rarity": "common",
+  "metric": "phono-h",
+  "thresholds": [
+   12,
+   30
+  ],
+  "lore": "Un souffle qui fait exister le H. Réussis tes H au micro pour qu'il évolue.",
+  "say": [
+   "How hard is it to hear the H?"
+  ],
+  "shape": 2
+ },
+ {
+  "id": "eddy",
+  "names": [
+   "Eddy",
+   "Edgewing",
+   "Edwyrm"
+  ],
+  "type": "son",
+  "glyph": "-ED",
+  "rarity": "common",
+  "metric": "phono-ed",
+  "thresholds": [
+   15,
+   40
+  ],
+  "lore": "Il connaît les trois sons du -ed : t, d et id.",
+  "say": [
+   "I worked, I wanted, I decided."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "stress",
+  "names": [
+   "Bumpstress",
+   "Stresstep",
+   "Stressaurus"
+  ],
+  "type": "son",
+  "glyph": "ˈ",
+  "rarity": "rare",
+  "metric": "phono-stress",
+  "thresholds": [
+   15,
+   40
+  ],
+  "lore": "Il sait sur quelle syllabe frapper. Travaille l'accent de mot pour lui.",
+  "say": [
+   "Photograph, photography, photographer."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "tempo",
+  "names": [
+   "Ticktock",
+   "Tempoise",
+   "Metronox"
+  ],
+  "type": "son",
+  "glyph": "♪",
+  "rarity": "legendary",
+  "metric": "wpm",
+  "thresholds": [
+   2,
+   6
+  ],
+  "lore": "Il évolue quand tes séances d'oral ont un bon débit (120 à 160 mots par minute).",
+  "say": [
+   "Not too fast, not too slow: just clear."
+  ],
+  "shape": 2
+ },
+ {
+  "id": "since",
+  "names": [
+   "Sincelet",
+   "Sinceward",
+   "Chronoforth"
+  ],
+  "type": "grammaire",
+  "glyph": "⏳",
+  "rarity": "rare",
+  "metric": "grammar-since",
+  "thresholds": [
+   4,
+   6
+  ],
+  "lore": "Maître du temps : since, for et ago n'ont plus de secret pour lui.",
+  "say": [
+   "I have lived here for ten years, since 2016."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "prep",
+  "names": [
+   "Prepling",
+   "Prepshell",
+   "Prepostar"
+  ],
+  "type": "grammaire",
+  "glyph": "ON",
+  "rarity": "rare",
+  "metric": "grammar-prep",
+  "thresholds": [
+   5,
+   8
+  ],
+  "lore": "Il ne dit jamais depend of. Réussis la grammaire des prépositions.",
+  "say": [
+   "It depends on you, and you are responsible for it."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "mist",
+  "names": [
+   "Mistcount",
+   "Masscloud",
+   "Nimbulump"
+  ],
+  "type": "grammaire",
+  "glyph": "∅",
+  "rarity": "rare",
+  "metric": "grammar-uncount",
+  "thresholds": [
+   4,
+   6
+  ],
+  "lore": "Un nuage qu'on ne peut pas compter, comme information et advice.",
+  "say": [
+   "Some useful information, some good advice."
+  ],
+  "shape": 2
+ },
+ {
+  "id": "quirk",
+  "names": [
+   "Quirk",
+   "Querion",
+   "Inquisaur"
+  ],
+  "type": "grammaire",
+  "glyph": "?",
+  "rarity": "rare",
+  "metric": "grammar-questions",
+  "thresholds": [
+   4,
+   6
+  ],
+  "lore": "Il pose les questions dans le bon ordre : auxiliaire, sujet, verbe.",
+  "say": [
+   "To what extent does it work?"
+  ],
+  "shape": 1
+ },
+ {
+  "id": "artic",
+  "names": [
+   "Articlam",
+   "Articrab",
+   "Articolossus"
+  ],
+  "type": "grammaire",
+  "glyph": "THE",
+  "rarity": "common",
+  "metric": "grammar-articles",
+  "thresholds": [
+   3,
+   5
+  ],
+  "lore": "Il sait quand mettre the, et quand ne rien mettre.",
+  "say": [
+   "Technology changes our lives, and NASA knows it."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "modo",
+  "names": [
+   "Modo",
+   "Modalith",
+   "Modalgon"
+  ],
+  "type": "grammaire",
+  "glyph": "CAN",
+  "rarity": "common",
+  "metric": "grammar-modaux",
+  "thresholds": [
+   3,
+   5
+  ],
+  "lore": "Après lui, jamais de to ni de -s.",
+  "say": [
+   "It can change, it might work, it will help."
+  ],
+  "shape": 2
+ },
+ {
+  "id": "gerund",
+  "names": [
+   "Gerundle",
+   "Gerunder",
+   "Gerundorr"
+  ],
+  "type": "grammaire",
+  "glyph": "-ING",
+  "rarity": "rare",
+  "metric": "grammar-gerund",
+  "thresholds": [
+   4,
+   6
+  ],
+  "lore": "Il choisit entre -ing et to sans hésiter.",
+  "say": [
+   "I look forward to hearing your questions."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "perfo",
+  "names": [
+   "Perfo",
+   "Perfectile",
+   "Perfectron"
+  ],
+  "type": "grammaire",
+  "glyph": "HAS",
+  "rarity": "rare",
+  "metric": "grammar-perfect",
+  "thresholds": [
+   3,
+   5
+  ],
+  "lore": "Il distingue le prétérit daté du present perfect.",
+  "say": [
+   "Prices have risen since the crisis began."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "tool",
+  "names": [
+   "Toolbit",
+   "Toolbeast",
+   "Toolossus"
+  ],
+  "type": "vocab",
+  "glyph": "⚙︎",
+  "rarity": "common",
+  "metric": "vocab-boite",
+  "thresholds": [
+   8,
+   20
+  ],
+  "lore": "Il collectionne les connecteurs et les verbes pour citer un document.",
+  "say": [
+   "As the journalist points out, this raises a broader question."
+  ],
+  "shape": 2
+ },
+ {
+  "id": "faux",
+  "names": [
+   "Fauxfox",
+   "Fauxprowl",
+   "Trickstrider"
+  ],
+  "type": "vocab",
+  "glyph": "≠",
+  "rarity": "rare",
+  "metric": "vocab-pieges",
+  "thresholds": [
+   8,
+   18
+  ],
+  "lore": "Le roi des faux amis : actually, formation, economical…",
+  "say": [
+   "Currently, not actually."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "byte",
+  "names": [
+   "Bytelet",
+   "Bytehorn",
+   "Bytetitan"
+  ],
+  "type": "vocab",
+  "glyph": "AI",
+  "rarity": "common",
+  "metric": "vocab-tech",
+  "thresholds": [
+   8,
+   18
+  ],
+  "lore": "Il grandit avec ton vocabulaire de la tech et de l'IA.",
+  "say": [
+   "Artificial intelligence is a double-edged sword."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "sprout",
+  "names": [
+   "Sproutle",
+   "Leaflash",
+   "Gaiaroot"
+  ],
+  "type": "vocab",
+  "glyph": "🌿",
+  "rarity": "common",
+  "metric": "vocab-climat",
+  "thresholds": [
+   8,
+   18
+  ],
+  "lore": "Il pousse quand tu apprends le vocabulaire du climat.",
+  "say": [
+   "We must cut greenhouse gas emissions."
+  ],
+  "shape": 2
+ },
+ {
+  "id": "ballot",
+  "names": [
+   "Ballotot",
+   "Ballotusk",
+   "Parliagon"
+  ],
+  "type": "vocab",
+  "glyph": "UK",
+  "rarity": "common",
+  "metric": "vocab-politique",
+  "thresholds": [
+   8,
+   18
+  ],
+  "lore": "Il connaît Westminster et Washington par cœur.",
+  "say": [
+   "The bill was passed by Parliament."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "micro",
+  "names": [
+   "Micro",
+   "Microar",
+   "Megaphonix"
+  ],
+  "type": "oral",
+  "glyph": "🎙",
+  "rarity": "rare",
+  "metric": "palier",
+  "thresholds": [
+   3,
+   5
+  ],
+  "lore": "Il évolue avec tes paliers d'oral.",
+  "say": [
+   "That's the end of my commentary."
+  ],
+  "shape": 0
+ },
+ {
+  "id": "chatter",
+  "names": [
+   "Chatter",
+   "Chatterbox",
+   "Debatron"
+  ],
+  "type": "oral",
+  "glyph": "💬",
+  "rarity": "common",
+  "metric": "interview",
+  "thresholds": [
+   10,
+   40
+  ],
+  "lore": "Il adore les questions d'entretien.",
+  "say": [
+   "Could you give us an example?"
+  ],
+  "shape": 2
+ },
+ {
+  "id": "snap",
+  "names": [
+   "Snapshot",
+   "Lenslurk",
+   "Panoramax"
+  ],
+  "type": "oral",
+  "glyph": "◎",
+  "rarity": "rare",
+  "metric": "mines",
+  "thresholds": [
+   2,
+   6
+  ],
+  "lore": "Il réagit à n'importe quelle image : c'est l'esprit de l'oral Mines-Télécom.",
+  "say": [
+   "What strikes me first in this picture is the contrast."
+  ],
+  "shape": 1
+ },
+ {
+  "id": "scribe",
+  "names": [
+   "Scribblet",
+   "Scribe",
+   "Synthesaur"
+  ],
+  "type": "ecrit",
+  "glyph": "✎",
+  "rarity": "legendary",
+  "metric": "writing-synthese",
+  "thresholds": [
+   1,
+   4
+  ],
+  "lore": "Il évolue avec tes synthèses terminées.",
+  "say": [
+   "Night trains: back on track?"
+  ],
+  "shape": 0
+ },
+ {
+  "id": "quill",
+  "names": [
+   "Quillet",
+   "Quillion",
+   "Essayon"
+  ],
+  "type": "ecrit",
+  "glyph": "¶",
+  "rarity": "rare",
+  "metric": "writing-b",
+  "thresholds": [
+   2,
+   6
+  ],
+  "lore": "Il grandit avec tes essays et tes contractions.",
+  "say": [
+   "All in all, the answer is yes, but only to some extent."
+  ],
+  "shape": 2
+ },
+ {
+  "id": "news",
+  "names": [
+   "Newsy",
+   "Headliner",
+   "Chronicorn"
+  ],
+  "type": "culture",
+  "glyph": "★",
+  "rarity": "legendary",
+  "metric": "news",
+  "thresholds": [
+   5,
+   20
+  ],
+  "lore": "Il se nourrit du journal du matin.",
+  "say": [
+   "Good morning, here is your English news briefing."
+  ],
+  "shape": 1
+ }
+]

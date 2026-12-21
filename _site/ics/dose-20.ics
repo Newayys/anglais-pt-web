@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Anglais PT//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:anglaispt-dose@web
+DTSTAMP:20261221T000000Z
+DTSTART;TZID=Europe/Paris:20261222T200000
+DURATION:PT10M
+RRULE:FREQ=DAILY
+SUMMARY:Anglais PT : ta dose de 10 min
+DESCRIPTION:Vocabulaire, prononciation et une question d'entretien.
+URL:https://newayys.github.io/anglais-pt-web/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Anglais PT : ta dose de 10 min
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,45 @@
+/* Service worker : appli disponible hors ligne. */
+const VERSION = '__V__';
+const SHELL = 'apt-shell-' + VERSION;
+const PRECACHE = __PRECACHE__;
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('apt-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  // Audio des sujets : gardé après la première écoute.
+  if (url.origin === location.origin && /\/audio\/[^/]+\.mp3$/.test(url.pathname)) {
+    e.respondWith(caches.open('apt-audio').then(async c => {
+      const hit = await c.match(url.pathname.replace(/^.*\/audio\//, 'audio/')) || await c.match(req, { ignoreSearch: true });
+      if (hit) return rangeable(hit, req);
+      const r = await fetch(req.url, { headers: {} });
+      if (r.ok && r.status === 200) c.put(req.url, r.clone());
+      return rangeable(r, req);
+    }));
+    return;
+  }
+  // Journal (dépôt GitHub) : réseau d'abord, copie hors ligne ensuite.
+  if (url.hostname === 'raw.githubusercontent.com') {
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const cl = r.clone(); caches.open('apt-runtime').then(c => c.put(url.origin + url.pathname, cl)); } return r; })
+      .catch(() => caches.open('apt-runtime').then(c => c.match(url.origin + url.pathname)).then(h => h || Response.error())));
+    return;
+  }
+  if (url.origin === location.origin) {
+    e.respondWith(caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(h => h ? rangeable(h, req) : fetch(req).catch(() => caches.match('./'))));
+  }
+});
+// Safari demande souvent les MP3 par morceaux (Range) : on découpe la réponse en cache.
+async function rangeable(resp, req) {
+  const range = req.headers.get('range');
+  if (!range || resp.status !== 200) return resp;
+  const buf = await resp.arrayBuffer();
+  const m = /bytes=(\d*)-(\d*)/.exec(range);
+  const start = m && m[1] ? +m[1] : 0, end = m && m[2] ? +m[2] : buf.byteLength - 1;
+  return new Response(buf.slice(start, end + 1), { status: 206, headers: { 'Content-Type': resp.headers.get('Content-Type') || 'audio/mpeg', 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' } });
+}
