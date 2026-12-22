@@ -491,12 +491,36 @@ const VoiceBank = {
   has(text) { return !!this.url(text); }
 };
 
+// iOS choisit la sortie du son selon ce type. « playback » pour écouter, « auto » pour laisser le micro s'ouvrir.
+function setAudioSession(type) {
+  try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch { }
+}
+
+// iOS endort une appli web en arrière-plan quelques secondes après une pause : le lecteur de l'écran
+// verrouillé ne peut alors plus relancer le son. Une piste silencieuse la garde éveillée pendant 10 min.
+const KeepAlive = {
+  el: null, timer: null, max: 10 * 60 * 1000,
+  silence() {
+    const rate = 8000, n = rate * 10, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+    const txt = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+    txt(0, 'RIFF'); v.setUint32(4, 36 + n, true); txt(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); txt(36, 'data'); v.setUint32(40, n, true);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  },
+  start() {
+    if (!this.el) { this.el = new Audio(this.silence()); this.el.loop = true; }
+    this.el.play().catch(() => { });
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.stop(), this.max);
+  },
+  stop() { clearTimeout(this.timer); if (this.el) this.el.pause(); }
+};
+
 const Speaker = {
   el: new Audio(),
   say(text) {
     const u = VoiceBank.url(text);
     if (!u) return false;
-    Player.pauseForVoice();
+    Player.pauseForVoice(); setAudioSession('playback');
     this.el.pause(); this.el.src = u; this.el.currentTime = 0;
     this.el.play().catch(() => { });
     return true;
@@ -507,30 +531,68 @@ const Speaker = {
 };
 
 const Player = {
-  el: new Audio(), id: null, title: '', rate: 1, onFinish: null,
+  el: new Audio(), id: null, title: '', url: null, blob: null, rate: 1, stale: false, token: 0,
   init() {
     this.el.preload = 'auto';
-    this.el.addEventListener('ended', () => { const id = this.id; UI.refresh(); if (id) this.finished(id); });
+    this.el.addEventListener('ended', () => { const id = this.id; this.syncSession(); UI.refresh(); if (id) this.finished(id); });
+    ['play', 'pause', 'seeked', 'ratechange'].forEach(ev => this.el.addEventListener(ev, () => this.syncSession()));
     ['play', 'pause'].forEach(ev => this.el.addEventListener(ev, () => UI.refresh()));
-    this.el.addEventListener('loadedmetadata', () => UI.tickNow());
+    this.el.addEventListener('loadedmetadata', () => { this.syncSession(); UI.tickNow(); });
+    // Après un passage en arrière-plan, on recharge la piste avant de la relancer (sinon elle peut avancer sans son).
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.el.paused) this.stale = true; });
     if ('mediaSession' in navigator) {
-      navigator.mediaSession.setActionHandler('play', () => this.el.play());
-      navigator.mediaSession.setActionHandler('pause', () => this.el.pause());
-      navigator.mediaSession.setActionHandler('seekbackward', () => this.skip(-10));
-      navigator.mediaSession.setActionHandler('seekforward', () => this.skip(10));
+      const on = (name, fn) => { try { navigator.mediaSession.setActionHandler(name, fn); } catch { } };
+      on('play', () => this.play());
+      // Pendant une pause, la piste silencieuse joue : iOS peut alors envoyer « pause » au lieu de « play ».
+      on('pause', () => { if (this.el.paused) this.play(); else this.userPause(); });
+      on('seekbackward', () => this.skip(-10));
+      on('seekforward', () => this.skip(10));
+      on('seekto', d => this.seek(d.seekTime));
     }
   },
+  syncSession() {
+    if (!('mediaSession' in navigator) || !this.id) return;
+    navigator.mediaSession.playbackState = this.el.paused ? 'paused' : 'playing';
+    try { if (this.duration) navigator.mediaSession.setPositionState({ duration: this.duration, playbackRate: this.rate, position: Math.min(this.position, this.duration) }); } catch { }
+  },
   load(id, title, url) {
-    this.id = id; this.title = title; this.el.src = url; this.el.playbackRate = this.rate;
+    this.token++; KeepAlive.stop();
+    this.id = id; this.title = title; this.url = url; this.stale = false;
+    if (this.blob) { URL.revokeObjectURL(this.blob); this.blob = null; }
+    this.el.src = url; this.el.playbackRate = this.rate;
+    // Copie en mémoire : la relance ne dépend plus du réseau.
+    fetch(url).then(r => r.ok ? r.blob() : null).then(b => { if (b && this.url === url && !this.blob) this.blob = URL.createObjectURL(b); }).catch(() => { });
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Anglais PT', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
   },
+  reload() {
+    const pos = this.el.ended ? 0 : this.position, t = this.token;
+    this.stale = false;
+    this.el.src = this.blob || this.url;
+    this.el.addEventListener('loadedmetadata', () => { if (t === this.token && pos > 0) this.el.currentTime = pos; }, { once: true });
+    this.el.load();
+  },
+  play(retry = true) {
+    if (!this.id) return;
+    Speaker.el.pause(); setAudioSession('playback');
+    if (this.stale) this.reload();
+    this.el.playbackRate = this.rate;
+    const t = ++this.token0;
+    this.el.play().then(() => KeepAlive.stop()).catch(e => {
+      if (e.name === 'AbortError') return;
+      if (retry) { this.stale = true; this.play(false); } else if (!document.hidden) UI.alert("L'audio n'a pas pu démarrer : " + e.message);
+    });
+    // Si la lecture n'avance pas, on recharge la piste une fois.
+    const from = this.position;
+    if (retry) setTimeout(() => { if (t === this.token0 && !this.el.paused && !this.el.ended && this.el.readyState >= 2 && Math.abs(this.position - from) < 0.05) { this.stale = true; this.play(false); } }, 2500);
+  },
+  token0: 0,
+  userPause() { this.token0++; KeepAlive.start(); this.el.pause(); },
   toggle(id, title, url) {
     if (id && this.id !== id) this.load(id, title, url);
-    if (this.el.paused) { Speaker.el.pause(); this.el.playbackRate = this.rate; this.el.play().catch(e => UI.alert("L'audio n'a pas pu démarrer : " + e.message)); }
-    else this.el.pause();
+    if (this.el.paused) this.play(); else this.userPause();
   },
-  pause() { this.el.pause(); },
-  pauseForVoice() { if (!this.el.paused) this.el.pause(); },
+  pause() { this.token0++; KeepAlive.stop(); this.el.pause(); },
+  pauseForVoice() { this.pause(); },
   get playing() { return !this.el.paused && !!this.id; },
   get position() { return this.el.currentTime || 0; },
   get duration() { return isFinite(this.el.duration) ? this.el.duration : 0; },
@@ -553,7 +615,7 @@ class Recorder {
     this.denied = false; this.playing = false; this.listening = false;
   }
   async start({ record = true, recognize = true, continuous = true } = {}) {
-    Player.pause();
+    Player.pause(); Speaker.el.pause(); setAudioSession('auto');
     this.transcript = null; this.note = null; this.url = null; this.elapsed = 0; this.parts = []; this.interim = '';
     this.wantRecognize = recognize && !!SR;
     if (record) {
@@ -625,7 +687,7 @@ class Recorder {
     if (!this.url) return;
     if (!this.audio) { this.audio = new Audio(); this.audio.onended = () => { this.playing = false; this.onChange(); }; }
     if (this.playing) { this.audio.pause(); this.playing = false; }
-    else { Player.pause(); this.audio.src = this.url; this.audio.play(); this.playing = true; }
+    else { Player.pause(); setAudioSession('playback'); this.audio.src = this.url; this.audio.play(); this.playing = true; }
     this.onChange();
   }
   dispose() { if (this.isRecording) this.stop(); if (this.audio) this.audio.pause(); }
