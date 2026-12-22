@@ -54,8 +54,8 @@ const Labels = {
   themes: [['tech', 'IA & tech'], ['social', 'Réseaux sociaux'], ['climat', 'Climat & énergie'], ['usa', 'États-Unis'], ['uk', 'Royaume-Uni'], ['societe', 'Société & travail'], ['espace', 'Espace']],
   theme(k) { const t = this.themes.find(x => x[0] === k); return t ? t[1] : k; },
   phonoOrder: ['stress', 'ed', 'th', 'h', 's'],
-  deckOrder: ['boite', 'pieges', 'tech', 'social', 'climat', 'societe', 'politique', 'espace'],
-  deckIcon: { boite: '🧰', pieges: '⚠️', tech: '🤖', social: '💬', climat: '🌿', societe: '👥', politique: '🏛️', espace: '✨', journal: '📰' }
+  deckOrder: ['boite', 'synA', 'synB', 'synC', 'pieges', 'tech', 'social', 'climat', 'societe', 'politique', 'espace'],
+  deckIcon: { synA: '📝', synB: '🔗', synC: '📊', boite: '🧰', pieges: '⚠️', tech: '🤖', social: '💬', climat: '🌿', societe: '👥', politique: '🏛️', espace: '✨', journal: '📰' }
 };
 
 const C = {}; // contenu chargé
@@ -295,12 +295,17 @@ const P = {
 
 // ---------- Vocabulaire (répétition espacée) ----------
 const SRS = {
-  intervals: [0, 1, 2, 4, 8, 16, 32], newPerSession: 8, maxPerSession: 20,
+  // Un mot raté revient le lendemain ; un mot su un peu moins souvent, mais toujours dans les 10 jours.
+  intervals: [0, 1, 2, 3, 5, 7, 10], newPerSession: 8, maxPerSession: 20, keepPerSession: 5,
   key(deck, w) { return `${deck}|${w.en}`; },
   answer(st, correct, today) {
     st = Object.assign({ box: 0, due: '', seen: 0, misses: 0 }, st);
     st.seen++;
-    if (correct) st.box = Math.min(this.intervals.length - 1, st.box + 1); else { st.box = 1; st.misses++; }
+    const early = st.box > 0 && st.due > today, failedToday = st.box === 1 && st.last === today;
+    if (!correct) { st.box = 1; st.misses++; }
+    else if (failedToday) { /* rattrapé dans la même séance : il revient quand même demain */ }
+    else if (!early) st.box = Math.min(this.intervals.length - 1, Math.max(1, st.box) + 1);
+    st.last = today;
     st.due = DayKey.add(today, this.intervals[st.box]);
     return st;
   },
@@ -318,19 +323,39 @@ const S = {
     return d;
   },
   answer(card, correct) { this.state.words[card.id] = SRS.answer(this.state.words[card.id], correct, this.today); this.save(); },
-  session(deck) {
+  session(deck, extra = false) {
     const decks = this.allDecks, today = this.today, states = this.state.words;
     const keys = deck ? [deck] : [...Labels.deckOrder, 'journal'].filter(k => decks[k]);
-    const due = [], fresh = [];
-    for (const k of keys) for (const w of (decks[k]?.words || [])) {
-      const c = { deck: k, word: w, id: SRS.key(k, w) };
-      const st = states[c.id];
-      if (st && st.box > 0) { if (SRS.isDue(st, today)) due.push(c); } else fresh.push(c);
+    const due = [], known = [], fresh = [];
+    for (const k of keys) {
+      const f = [];
+      for (const w of (decks[k]?.words || [])) {
+        const c = { deck: k, word: w, id: SRS.key(k, w) };
+        const st = states[c.id];
+        if (!(st && st.box > 0)) f.push(c);
+        else if (SRS.isDue(st, today)) due.push(c);
+        else if (extra || st.last !== today) known.push(c);
+      }
+      fresh.push(f);
     }
-    due.sort((a, b) => (states[a.id].due || '').localeCompare(states[b.id].due || ''));
-    const dueCut = due.slice(0, SRS.maxPerSession);
-    const room = Math.max(0, Math.min(SRS.newPerSession, SRS.maxPerSession - dueCut.length));
-    return shuffle([...dueCut, ...fresh.slice(0, room)]);
+    // Les mots ratés d'abord, puis les plus en retard.
+    due.sort((a, b) => (states[a.id].box === 1 ? 0 : 1) - (states[b.id].box === 1 ? 0 : 1) || (states[a.id].due || '').localeCompare(states[b.id].due || ''));
+    // Mots nouveaux : un par paquet à tour de rôle, pour mélanger oral et synthèse.
+    const news = [];
+    for (let i = 0; fresh.some(f => i < f.length); i++) for (const f of fresh) if (f[i]) news.push(f[i]);
+    const dueCut = due.slice(0, SRS.maxPerSession - Math.min(3, news.length));
+    const newCut = extra ? [] : news.slice(0, Math.min(SRS.newPerSession, SRS.maxPerSession - dueCut.length));
+    // Entretien : quelques mots déjà sus, vus il y a le plus longtemps.
+    const room = extra ? 12 : Math.min(SRS.keepPerSession, SRS.maxPerSession - dueCut.length - newCut.length);
+    const keep = shuffle(known).sort((a, b) => (states[a.id].last || '').localeCompare(states[b.id].last || '')).slice(0, Math.max(0, room));
+    return shuffle([...dueCut, ...newCut, ...keep]);
+  },
+  // Anciennes dates calculées avec des délais plus longs (jusqu'à 32 jours) : on les rapproche.
+  migrate() {
+    if (this.state.srs === 2) return;
+    const old = [0, 1, 2, 4, 8, 16, 32];
+    for (const st of Object.values(this.state.words)) if (st.box > 0 && st.due) { st.last = st.last || DayKey.add(st.due, -old[st.box]); st.due = DayKey.add(st.last, SRS.intervals[st.box]); }
+    this.state.srs = 2; this.save();
   },
   hasJournalWord(w) { return this.state.journalWords.some(x => x.en === w.en); },
   addJournalWords(ws) { for (const w of ws) if (!this.hasJournalWord(w)) this.state.journalWords.push(w); this.save(); },
@@ -343,6 +368,8 @@ const S = {
     this.save();
   }
 };
+
+S.migrate();
 
 const Match = {
   words(s, extra = "'") { return String(s || '').toLowerCase().replace(/’/g, "'").split(extra === "'-" ? /[^\p{L}'\-]+/u : /[^\p{L}']+/u).filter(Boolean); },
@@ -750,7 +777,7 @@ const Backup = {
     const d = JSON.parse(txt);
     if (!d || !d.progress) throw new Error('fichier invalide');
     P.state = Object.assign(defProgress(), d.progress); P.save();
-    S.state = Object.assign(defStudy(), d.study || {}); S.save();
+    S.state = Object.assign(defStudy(), d.study || {}); S.migrate(); S.save();
     W.drafts = d.writing || []; W.save();
     if (d.misc) { Misc.state = Object.assign(Misc.state, d.misc); Misc.save(); }
   }

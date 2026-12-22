@@ -5,7 +5,7 @@ ver = sys.argv[1] if len(sys.argv) > 1 else 'dev'
 out = '_site'
 shutil.rmtree(out, ignore_errors=True)
 os.makedirs(out)
-skip = {'.git', '.github', out, 'build.py', 'tests', 'node_modules', 'README.md'}
+skip = {'.git', '.github', out, 'build.py', 'tests', 'scripts', 'node_modules', 'README.md'}
 for name in os.listdir('.'):
     if name in skip or name.startswith('.'):
         continue

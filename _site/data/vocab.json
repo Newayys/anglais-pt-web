@@ -746,5 +746,558 @@
     "fr": "l'éthique"
    }
   ]
+ },
+ "synA": {
+  "title": "Synthèse : titre, intro, citer",
+  "icon": "doc.text",
+  "words": [
+   {
+    "en": "this file brings together five documents",
+    "fr": "ce dossier rassemble cinq documents"
+   },
+   {
+    "en": "dealing with",
+    "fr": "traitant de",
+    "note": "+ nom : five documents dealing with night trains"
+   },
+   {
+    "en": "ranging from a Guardian article to a BBC report",
+    "fr": "allant d'un article du Guardian à un reportage de la BBC",
+    "note": "ranging from… to… : présente sources et dates en une phrase"
+   },
+   {
+    "en": "to shed light on",
+    "fr": "éclairer (un sujet)",
+    "note": "all of which shed light on…"
+   },
+   {
+    "en": "to focus on",
+    "fr": "porter sur, se concentrer sur",
+    "note": "focus ON, jamais focus about"
+   },
+   {
+    "en": "a hotly debated issue",
+    "fr": "une question très débattue",
+    "note": "Over the past decade, X has become a hotly debated issue"
+   },
+   {
+    "en": "over the past decade",
+    "fr": "au cours des dix dernières années",
+    "note": "toujours avec le present perfect"
+   },
+   {
+    "en": "once dismissed as",
+    "fr": "jadis rejeté comme",
+    "note": "Once dismissed as a relic, sleeper trains are back"
+   },
+   {
+    "en": "the issue at stake is whether",
+    "fr": "l'enjeu est de savoir si",
+    "note": "jamais « the problematic »"
+   },
+   {
+    "en": "to what extent",
+    "fr": "dans quelle mesure",
+    "note": "+ inversion : To what extent can X be…?"
+   },
+   {
+    "en": "we will first examine",
+    "fr": "nous examinerons d'abord",
+    "note": "puis : before considering…"
+   },
+   {
+    "en": "back on track",
+    "fr": "de nouveau sur les rails",
+    "note": "bon titre-question : Sleeper trains: back on track?"
+   },
+   {
+    "en": "in the making",
+    "fr": "en devenir, en train de se faire",
+    "note": "titre : X: a revolution in the making?"
+   },
+   {
+    "en": "a double-edged sword",
+    "fr": "une arme à double tranchant"
+   },
+   {
+    "en": "hype or hope",
+    "fr": "effet de mode ou espoir ?",
+    "note": "titre : X: hype or hope?"
+   },
+   {
+    "en": "the rise and fall of",
+    "fr": "l'essor et le déclin de"
+   },
+   {
+    "en": "according to",
+    "fr": "selon (un document)",
+    "note": "jamais « according to me »"
+   },
+   {
+    "en": "to argue",
+    "fr": "soutenir, avancer (a…)",
+    "note": "argue that + phrase"
+   },
+   {
+    "en": "to contend",
+    "fr": "soutenir, affirmer (c…)",
+    "note": "contend that + phrase"
+   },
+   {
+    "en": "to stress",
+    "fr": "souligner, insister sur (s…)"
+   },
+   {
+    "en": "to emphasise",
+    "fr": "mettre l'accent sur (e…)",
+    "note": "emphasise + nom, sans « on »"
+   },
+   {
+    "en": "to warn",
+    "fr": "mettre en garde",
+    "note": "The writer warns that…"
+   },
+   {
+    "en": "to acknowledge",
+    "fr": "reconnaître, admettre (a…)",
+    "note": "acknowledge that + phrase"
+   },
+   {
+    "en": "to denounce",
+    "fr": "dénoncer"
+   },
+   {
+    "en": "to advocate",
+    "fr": "prôner",
+    "note": "advocate + nom, sans « for »"
+   },
+   {
+    "en": "to call into question",
+    "fr": "remettre en cause"
+   },
+   {
+    "en": "to be sceptical about",
+    "fr": "douter de"
+   },
+   {
+    "en": "to poke fun at",
+    "fr": "se moquer de",
+    "note": "The cartoon pokes fun at…"
+   },
+   {
+    "en": "as illustrated by document 4",
+    "fr": "comme l'illustre le document 4"
+   },
+   {
+    "en": "is quoted as saying",
+    "fr": "est cité disant (un tiers dans l'article)"
+   },
+   {
+    "en": "to report",
+    "fr": "rapporter",
+    "note": "The BBC article reports that…"
+   }
+  ]
+ },
+ "synB": {
+  "title": "Synthèse : comparer, nuancer, relier",
+  "icon": "doc.text",
+  "words": [
+   {
+    "en": "to agree that",
+    "fr": "s'accorder à dire que",
+    "note": "Documents 1 and 3 agree that…"
+   },
+   {
+    "en": "this view is shared by",
+    "fr": "ce point de vue est partagé par"
+   },
+   {
+    "en": "to be echoed by",
+    "fr": "être repris, trouver un écho chez",
+    "note": "This view is echoed by document 4"
+   },
+   {
+    "en": "to back up",
+    "fr": "étayer, appuyer (b… up)",
+    "note": "Document 2 backs up this idea"
+   },
+   {
+    "en": "to confirm",
+    "fr": "confirmer"
+   },
+   {
+    "en": "similarly",
+    "fr": "de même (s…)"
+   },
+   {
+    "en": "likewise",
+    "fr": "de même (l…)"
+   },
+   {
+    "en": "in the same vein",
+    "fr": "dans la même veine"
+   },
+   {
+    "en": "a broad consensus",
+    "fr": "un large consensus",
+    "note": "There is a broad consensus that…"
+   },
+   {
+    "en": "while",
+    "fr": "alors que (w…, 5 lettres)",
+    "note": "While document 1 praises…, document 5 warns…"
+   },
+   {
+    "en": "by contrast",
+    "fr": "à l'inverse (b…)",
+    "note": "en début de phrase, suivi d'une virgule"
+   },
+   {
+    "en": "conversely",
+    "fr": "à l'inverse, inversement (c…)"
+   },
+   {
+    "en": "yet",
+    "fr": "pourtant (y…)"
+   },
+   {
+    "en": "nevertheless",
+    "fr": "néanmoins (n…)"
+   },
+   {
+    "en": "a nuanced stance",
+    "fr": "une position nuancée",
+    "note": "Document 3 takes a more nuanced stance"
+   },
+   {
+    "en": "to challenge",
+    "fr": "contester, remettre en question (c…)",
+    "note": "Document 4 challenges this view"
+   },
+   {
+    "en": "to contradict",
+    "fr": "contredire"
+   },
+   {
+    "en": "far from being",
+    "fr": "loin d'être"
+   },
+   {
+    "en": "unlike",
+    "fr": "contrairement à",
+    "note": "+ nom : Unlike document 2, …"
+   },
+   {
+    "en": "although",
+    "fr": "bien que (a…)",
+    "note": "+ phrase, jamais avec « but »"
+   },
+   {
+    "en": "despite",
+    "fr": "malgré (d…)",
+    "note": "+ nom ou V-ing, jamais « despite of »"
+   },
+   {
+    "en": "in spite of",
+    "fr": "malgré (i…)",
+    "note": "+ nom ou V-ing"
+   },
+   {
+    "en": "admittedly",
+    "fr": "certes",
+    "note": "Admittedly, … but…"
+   },
+   {
+    "en": "this is not to say that",
+    "fr": "cela ne veut pas dire que"
+   },
+   {
+    "en": "to some extent",
+    "fr": "dans une certaine mesure"
+   },
+   {
+    "en": "to remain open to debate",
+    "fr": "faire encore débat"
+   },
+   {
+    "en": "owing to",
+    "fr": "en raison de (o…)",
+    "note": "+ nom"
+   },
+   {
+    "en": "due to",
+    "fr": "dû à (d…)",
+    "note": "+ nom"
+   },
+   {
+    "en": "consequently",
+    "fr": "par conséquent (c…)",
+    "note": "jamais « at consequence »"
+   },
+   {
+    "en": "to lead to",
+    "fr": "mener à, entraîner"
+   },
+   {
+    "en": "to result in",
+    "fr": "avoir pour résultat",
+    "note": "result IN = entraîner ; result FROM = découler de"
+   },
+   {
+    "en": "to trigger",
+    "fr": "déclencher"
+   },
+   {
+    "en": "to stem from",
+    "fr": "découler de (s…)"
+   },
+   {
+    "en": "thus",
+    "fr": "ainsi (t…)"
+   },
+   {
+    "en": "hence",
+    "fr": "d'où",
+    "note": "+ nom : hence the need for…"
+   },
+   {
+    "en": "in order to",
+    "fr": "afin de",
+    "note": "+ base verbale"
+   },
+   {
+    "en": "furthermore",
+    "fr": "de plus (f…)"
+   },
+   {
+    "en": "in addition",
+    "fr": "en outre (i…)"
+   },
+   {
+    "en": "not only does it",
+    "fr": "non seulement cela… (inversion)",
+    "note": "Not only does it cut emissions, but it also…"
+   },
+   {
+    "en": "besides",
+    "fr": "d'ailleurs, en plus",
+    "note": "≠ beside, à côté de"
+   },
+   {
+    "en": "as for",
+    "fr": "quant à (a…)",
+    "note": "+ nom"
+   },
+   {
+    "en": "namely",
+    "fr": "à savoir"
+   },
+   {
+    "en": "such as",
+    "fr": "tel que, comme (exemples)",
+    "note": "jamais « like for example »"
+   },
+   {
+    "en": "in particular",
+    "fr": "en particulier"
+   }
+  ]
+ },
+ "synC": {
+  "title": "Synthèse : image, plan, conclusion",
+  "icon": "doc.text",
+  "words": [
+   {
+    "en": "a chart",
+    "fr": "un graphique (c…)",
+    "note": "jamais « a graphic »"
+   },
+   {
+    "en": "a bar chart",
+    "fr": "un diagramme en barres"
+   },
+   {
+    "en": "a pie chart",
+    "fr": "un camembert (graphique)"
+   },
+   {
+    "en": "a table",
+    "fr": "un tableau (de chiffres)"
+   },
+   {
+    "en": "an infographic",
+    "fr": "une infographie",
+    "note": "jamais « an infography »"
+   },
+   {
+    "en": "a cartoon",
+    "fr": "un dessin de presse"
+   },
+   {
+    "en": "a survey",
+    "fr": "une enquête, un sondage"
+   },
+   {
+    "en": "an excerpt from",
+    "fr": "un extrait de"
+   },
+   {
+    "en": "an op-ed",
+    "fr": "une tribune (journal)"
+   },
+   {
+    "en": "in the foreground",
+    "fr": "au premier plan"
+   },
+   {
+    "en": "in the background",
+    "fr": "à l'arrière-plan"
+   },
+   {
+    "en": "on the left-hand side",
+    "fr": "sur la gauche"
+   },
+   {
+    "en": "to depict",
+    "fr": "représenter, dépeindre",
+    "note": "The cartoonist depicts…"
+   },
+   {
+    "en": "the caption reads",
+    "fr": "la légende dit"
+   },
+   {
+    "en": "to convey",
+    "fr": "transmettre (un message)",
+    "note": "The photo is meant to convey…"
+   },
+   {
+    "en": "to conjure up",
+    "fr": "évoquer, faire surgir (une image)",
+    "note": "It conjures up an image of…"
+   },
+   {
+    "en": "the irony lies in",
+    "fr": "l'ironie tient à"
+   },
+   {
+    "en": "to rise",
+    "fr": "augmenter (r…, sans objet)",
+    "note": "rise, rose, risen ; ≠ raise + objet"
+   },
+   {
+    "en": "to soar",
+    "fr": "s'envoler, monter en flèche"
+   },
+   {
+    "en": "to peak at",
+    "fr": "atteindre un pic de"
+   },
+   {
+    "en": "to fall",
+    "fr": "baisser (f…)",
+    "note": "fall, fell, fallen"
+   },
+   {
+    "en": "to drop",
+    "fr": "chuter (d…)"
+   },
+   {
+    "en": "to plummet",
+    "fr": "s'effondrer"
+   },
+   {
+    "en": "to level off",
+    "fr": "se stabiliser"
+   },
+   {
+    "en": "a sharp rise",
+    "fr": "une forte hausse",
+    "note": "a sharp rise IN emissions"
+   },
+   {
+    "en": "a steady increase",
+    "fr": "une augmentation régulière"
+   },
+   {
+    "en": "a slight decrease",
+    "fr": "une légère baisse"
+   },
+   {
+    "en": "a threefold increase",
+    "fr": "une multiplication par trois"
+   },
+   {
+    "en": "twice as much as",
+    "fr": "deux fois plus que",
+    "note": "twice as much CO2 as…"
+   },
+   {
+    "en": "ten times less",
+    "fr": "dix fois moins",
+    "note": "ten times less CO2 than…"
+   },
+   {
+    "en": "to halve",
+    "fr": "réduire de moitié"
+   },
+   {
+    "en": "by 2030",
+    "fr": "d'ici 2030"
+   },
+   {
+    "en": "first and foremost",
+    "fr": "avant tout, tout d'abord (f…)"
+   },
+   {
+    "en": "to begin with",
+    "fr": "pour commencer"
+   },
+   {
+    "en": "a key argument put forward is that",
+    "fr": "un argument clé avancé est que"
+   },
+   {
+    "en": "another major concern is",
+    "fr": "une autre préoccupation majeure est"
+   },
+   {
+    "en": "turning to",
+    "fr": "passons à",
+    "note": "Turning to the economic aspect, …"
+   },
+   {
+    "en": "as far as cost is concerned",
+    "fr": "en ce qui concerne le coût",
+    "note": "As far as X is concerned, …"
+   },
+   {
+    "en": "last but not least",
+    "fr": "enfin et surtout",
+    "note": "≠ at last = enfin ! (après une attente)"
+   },
+   {
+    "en": "on the whole",
+    "fr": "dans l'ensemble"
+   },
+   {
+    "en": "the documents suggest that",
+    "fr": "les documents laissent penser que"
+   },
+   {
+    "en": "what emerges from this file is",
+    "fr": "ce qui ressort de ce dossier est"
+   },
+   {
+    "en": "a hurdle",
+    "fr": "un obstacle"
+   },
+   {
+    "en": "word count",
+    "fr": "nombre de mots",
+    "note": "obligatoire à la fin de la copie"
+   }
+  ]
  }
 }

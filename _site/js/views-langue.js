@@ -16,7 +16,7 @@ V.langue = {
     const due = S.dueCount();
     return `<div class="pad"><div class="tiles">
       ${tile('phono', '〰️', Theme.flame, 'Prononciation', '-s, -ed, TH, H, accent · XP x2')}
-      ${tile('vocab', '🗂️', Theme.good, 'Vocabulaire', due ? `${due} mot(s) à revoir` : '175 mots du concours')}
+      ${tile('vocab', '🗂️', Theme.good, 'Vocabulaire', due ? `${due} mot(s) à revoir` : `${Object.values(C.vocab).reduce((n, d) => n + d.words.length, 0)} mots du concours`)}
       ${tile('grammar', '✅', '#4085fa', 'Grammaire', 'Les fautes du jury')}
       ${tile('journal', '🎧', '#14b8b8', 'Journal', '5 brèves chaque matin')}
       ${tile('ecrits', '✍️', '#ed4766', 'Écrits A et B', 'Synthèse, essay, contraction')}
@@ -142,14 +142,14 @@ V.vocab = {
   render() {
     const decks = S.allDecks;
     return H.section('', H.row({ a: 'push', x: { v: 'vocabSession', p: '{}' }, icon: '▶', title: 'Séance du jour, tous thèmes', detail: `${S.dueCount()} mot(s) à revoir + jusqu'à ${SRS.newPerSession} nouveaux` }),
-      'Répétition espacée : un mot su revient de plus en plus tard (1, 2, 4, 8, 16 puis 32 jours). Un mot raté revient demain. Le dire au micro rapporte double.') +
-      H.section('Par thème', [...Labels.deckOrder, 'journal'].filter(k => decks[k]).map(k => {
+      'Un mot raté revient en fin de séance, puis demain. Un mot su revient un peu moins souvent (2, 3, 5, 7 puis 10 jours), sans jamais disparaître. Le dire au micro rapporte double.') +
+      [['Écrit A : la synthèse', k => k.startsWith('syn')], ['Par thème', k => !k.startsWith('syn')]].map(([title, ok]) => H.section(title, [...Labels.deckOrder, 'journal'].filter(k => decks[k] && ok(k)).map(k => {
         const d = decks[k], due = S.dueCount(k), l = S.learned(k);
         return `<button class="row" data-a="push" data-v="vocabSession" data-p='${esc(JSON.stringify({ deck: k }))}'>
           <span class="row-ic plain">${Labels.deckIcon[k] || '📘'}</span>
           <span class="row-main"><span class="row-t">${esc(d.title)}</span>${H.progress(l, d.words.length, Theme.good)}<span class="row-d">${l} sus · ${S.started(k)} commencés · ${d.words.length} mots</span></span>
           ${due ? `<span class="badge">${due}</span>` : ''}<span class="chev">${Icons.chevron}</span></button>`;
-      }).join(''));
+      }).join(''))).join('');
   }
 };
 
@@ -157,7 +157,7 @@ V.vocabSession = {
   title: 'Vocabulaire', bg: 'plain',
   enter(c) {
     if (!c.s.init) {
-      Object.assign(c.s, { init: true, queue: S.session(c.p.deck), i: 0, revealed: false, spokenOK: null, right: 0 });
+      Object.assign(c.s, { init: true, queue: S.session(c.p.deck), again: {}, i: 0, revealed: false, spokenOK: null, right: 0 });
       c.s.rec = new Recorder(() => V.vocabSession.onRec(c));
     }
   },
@@ -175,11 +175,11 @@ V.vocabSession = {
   },
   render(c) {
     const st = c.s, r = st.rec;
-    if (!st.queue.length) return `<div class="center pad empty"><div class="big-emoji">✅</div><h2 class="t2">Rien à revoir ici aujourd'hui</h2><p class="muted">Reviens demain, ou choisis un autre thème.</p></div>`;
-    if (st.i >= st.queue.length) return `<div class="center pad empty"><div class="big-emoji">⭐</div><h2 class="t2">Séance finie : ${st.right} / ${st.queue.length}</h2><p class="muted">Les mots ratés reviendront demain.</p>${H.btn('Terminer', 'back', {}, 'secondary')}</div>`;
+    if (!st.queue.length) return `<div class="center pad empty"><div class="big-emoji">✅</div><h2 class="t2">Rien à revoir ici aujourd'hui</h2><p class="muted">Tu as vu tous ces mots aujourd'hui.</p>${H.btn('Réviser quand même', 'extra', {}, 'primary')}</div>`;
+    if (st.i >= st.queue.length) return `<div class="center pad empty"><div class="big-emoji">⭐</div><h2 class="t2">Séance finie : ${st.right} / ${st.queue.length - Object.keys(st.again).length} du premier coup</h2><p class="muted">Les mots ratés reviendront demain.</p>${H.btn('Terminer', 'back', {}, 'secondary')}</div>`;
     const card = st.queue[st.i];
     let mid = '';
-    if (st.revealed) mid += `<div class="answer"><div class="t2 accent">${esc(card.word.en)}</div>${H.link('🔊 Écouter', 'say', { t: Match.spoken(card.word.en) })}</div>`;
+    if (st.revealed) mid += `<div class="answer"><div class="t2 accent">${esc(card.word.en)}</div>${card.word.note ? `<p class="small muted">${esc(card.word.note)}</p>` : ''}${H.link('🔊 Écouter', 'say', { t: Match.spoken(card.word.en) })}</div>`;
     if (st.spokenOK !== null) mid += `<p style="color:${st.spokenOK ? Theme.good : Theme.flame}">${st.spokenOK ? '✔︎ Le téléphone a compris : bien dit' : `? Pas compris : « ${esc(st.heard || '')} »`}</p>`;
     else if (r.isRecording) mid += `<p class="muted">${st.selfMode ? 'Enregistrement…' : '<span data-live="listen"></span>'}</p>`;
     else if (r.note) mid += `<p class="small muted">${esc(r.note)}</p>`;
@@ -202,12 +202,14 @@ V.vocabSession = {
       else await r.listenWord(h => Match.vocab(h, en));
       UI.render();
     },
+    extra(d, c) { c.s.queue = S.session(c.p.deck, true); UI.render(true); },
     playback(d, c) { c.s.rec.togglePlayback(); },
     reveal(d, c) { c.s.revealed = true; c.s.listening = false; if (c.s.rec.isRecording) c.s.rec.stop(); UI.render(); },
     answer(d, c) {
       const card = c.s.queue[c.s.i], ok = d.ok === '1';
       S.answer(card, ok);
-      if (ok) { c.s.right++; P.record({ kind: 'vocabAnswer', spoken: c.s.spokenOK === true || (c.s.selfMode && !!c.s.rec.url) }); }
+      if (!ok && !c.s.again[card.id]) { c.s.again[card.id] = true; c.s.queue.push(card); }
+      if (ok) { if (!c.s.again[card.id]) c.s.right++; P.record({ kind: 'vocabAnswer', spoken: c.s.spokenOK === true || (c.s.selfMode && !!c.s.rec.url) }); }
       Object.assign(c.s, { revealed: false, spokenOK: null, i: c.s.i + 1, selfMode: false, listening: false });
       c.s.rec.url = null; c.s.rec.note = null;
       UI.render();
