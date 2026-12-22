@@ -3,6 +3,7 @@
 
 let srBroken = false; // Safari a refusé la reconnaissance vocale : on passe en auto-évaluation
 const canRecognize = () => !!SR && !srBroken;
+const listenText = r => !r.ready ? 'Un instant…' : r.heardNow ? `J'entends : ${esc(r.heardNow)}` : '<b class="accent">Parle maintenant</b>';
 
 function tile(v, icon, color, title, detail, p) {
   return `<button class="tile" data-a="push" data-v="${v}" ${p ? `data-p='${esc(JSON.stringify(p))}'` : ''}>
@@ -39,9 +40,10 @@ V.phono = {
     if (r.note && /refusée/.test(r.note)) srBroken = true;
     if (!r.isRecording && r.transcript !== null && r.transcript !== undefined && c.s.testing && !c.s.evaluated) {
       c.s.evaluated = true;
-      const heard = [r.transcript, ...(r.alts || [])].join(' | ');
-      const ok = Match.phono(heard, c.s.testing);
+      const ok = (r.hyps || []).some(h => Match.phono(h, c.s.testing, c.s.cat));
       c.s.results[c.s.testing] = ok;
+      c.s.tries = c.s.tries || {}; c.s.tries[c.s.testing] = ok ? 0 : (c.s.tries[c.s.testing] || 0) + 1;
+      c.s.hint = ok ? '' : Match.phonoHint(r.hyps || [], c.s.testing, c.s.cat);
       c.s.heard = r.transcript;
       if (ok) P.record({ kind: 'phonoWord', cat: c.s.cat });
     }
@@ -57,25 +59,31 @@ V.phono = {
         <button class="icon-btn ${active ? 'rec' : ''}" data-a="mic" data-t="${esc(it.say)}">${active ? Icons.stop : Icons.mic}</button></div>`;
     }).join('');
     let last = '';
-    if (c.s.testing && r.isRecording) last = `<div class="row-block"><span class="muted">${canRecognize() ? 'Le téléphone écoute… dis le mot, puis attends.' : 'Enregistrement… touche ■ quand tu as fini.'}</span></div>`;
+    if (c.s.testing && r.isRecording) last = `<div class="row-block"><span class="muted">${c.s.self ? 'Enregistrement… touche ■ quand tu as fini.' : '<span data-live="listen"></span>'}</span></div>`;
     else if (c.s.testing && c.s.self && r.url) last = `<div class="row-block"><p>Réécoute-toi et compare avec la voix : as-tu bien dit « ${esc(c.s.testing.split('. ')[0])} » ?</p>
       <div class="hstack">${H.btn(r.playing ? '⏹' : '▶ Me réécouter', 'playback', {}, 'secondary')}${H.btn('↺ À refaire', 'selfNo', {}, 'secondary')}${H.btn('✓ Bien dit', 'selfYes', {}, 'primary green')}</div></div>`;
-    else if (c.s.testing && c.s.heard !== undefined && c.s.evaluated) last = `<div class="row-block"><p>Attendu : <b>${esc(c.s.testing)}</b></p><p class="muted">Compris : ${esc(c.s.heard || '(rien)')}</p></div>`;
+    else if (c.s.testing && c.s.heard !== undefined && c.s.evaluated) last = `<div class="row-block"><p>Attendu : <b>${esc(c.s.testing)}</b></p><p class="muted">Compris : ${esc(c.s.heard || '(rien)')}</p>
+      ${c.s.hint ? `<p style="color:${Theme.flame}">${esc(c.s.hint)}</p>` : ''}
+      ${!c.s.results[c.s.testing] && (c.s.tries || {})[c.s.testing] >= 2 ? `<p class="small muted">Le téléphone peut se tromper. Écoute la voix, enregistre-toi et compare.</p>${H.btn('🎙️ M\'enregistrer et comparer', 'selfRec', {}, 'secondary')}` : ''}</div>`;
     else if (r.note) last = `<div class="row-block small">${esc(r.note)}</div>`;
     return `<div class="pad-x top">${H.segmented(Labels.phonoOrder.filter(k => ph[k]).map(k => [k, ph[k].label]), c.s.cat, 'cat')}<p class="small" style="margin:10px 4px">${esc(cat.note)}</p></div>
+      ${c.s.cat === 'stress' && canRecognize() ? '<p class="small muted pad-x">Ici, le téléphone vérifie le mot, pas la place de l\'accent : compare avec la voix.</p>' : ''}
       ${last ? H.section('Dernier essai', last) : ''}
       ${H.section('', items, canRecognize() ? 'Écoute, répète, puis appuie sur le micro : le téléphone vérifie s\'il a compris le bon mot. XP x2 : c\'est ton point faible.' : 'Écoute, répète, enregistre-toi et compare avec la voix. XP x2 : c\'est ton point faible.')}`;
   },
+  live: { listen: c => listenText(c.s.rec) },
   a: {
-    cat(d, c) { c.s.cat = d.v; c.s.testing = null; UI.render(); },
+    cat(d, c) { if (c.s.rec.isRecording) c.s.rec.stop(); c.s.cat = d.v; c.s.testing = null; UI.render(); },
     async mic(d, c) {
       const r = c.s.rec;
       if (r.isRecording) { r.stop(); return; }
-      c.s.testing = d.t; c.s.evaluated = false; c.s.heard = undefined; r.alts = null;
+      c.s.testing = d.t; c.s.evaluated = false; c.s.heard = undefined; c.s.hint = '';
       c.s.self = !canRecognize();
-      await r.start(c.s.self ? { record: true, recognize: false } : { record: false, recognize: true, continuous: false });
+      if (c.s.self) await r.start({ record: true, recognize: false });
+      else await r.listenWord(h => Match.phono(h, d.t, c.s.cat));
       UI.render();
     },
+    async selfRec(d, c) { c.s.self = true; c.s.heard = undefined; await c.s.rec.start({ record: true, recognize: false }); UI.render(); },
     playback(d, c) { c.s.rec.togglePlayback(); },
     selfYes(d, c) { c.s.results[c.s.testing] = true; P.record({ kind: 'phonoWord', cat: c.s.cat }); c.s.testing = null; UI.render(); },
     selfNo(d, c) { c.s.results[c.s.testing] = false; c.s.testing = null; UI.render(); }
@@ -159,8 +167,7 @@ V.vocabSession = {
     if (r.note && /refusée/.test(r.note)) srBroken = true;
     if (card && !r.isRecording && r.transcript != null && c.s.spokenOK === null && c.s.listening) {
       c.s.listening = false;
-      const heard = [r.transcript, ...(r.alts || [])].join(' ');
-      c.s.spokenOK = Match.vocab(heard, card.word.en);
+      c.s.spokenOK = (r.hyps || []).some(h => Match.vocab(h, card.word.en));
       c.s.heard = r.transcript;
       if (c.s.spokenOK) c.s.revealed = true;
     }
@@ -174,7 +181,8 @@ V.vocabSession = {
     let mid = '';
     if (st.revealed) mid += `<div class="answer"><div class="t2 accent">${esc(card.word.en)}</div>${H.link('🔊 Écouter', 'say', { t: Match.spoken(card.word.en) })}</div>`;
     if (st.spokenOK !== null) mid += `<p style="color:${st.spokenOK ? Theme.good : Theme.flame}">${st.spokenOK ? '✔︎ Le téléphone a compris : bien dit' : `? Pas compris : « ${esc(st.heard || '')} »`}</p>`;
-    else if (r.isRecording) mid += `<p class="muted">${canRecognize() ? 'Le téléphone écoute…' : 'Enregistrement…'}</p>`;
+    else if (r.isRecording) mid += `<p class="muted">${st.selfMode ? 'Enregistrement…' : '<span data-live="listen"></span>'}</p>`;
+    else if (r.note) mid += `<p class="small muted">${esc(r.note)}</p>`;
     else if (st.selfMode && r.url) mid += `<p>${H.link(r.playing ? '⏹' : '▶ Me réécouter', 'playback')}</p>`;
     const buttons = st.revealed
       ? `<div class="hstack">${H.btn('À revoir', 'answer', { ok: 0 }, 'secondary red-t big')}${H.btn('Je savais', 'answer', { ok: 1 }, 'primary green big')}</div>`
@@ -182,23 +190,26 @@ V.vocabSession = {
     return `<div class="pad flashcard">${H.progress(st.i, st.queue.length)}<p class="small muted center">${esc(S.allDecks[card.deck]?.title || '')}</p>
       <div class="fc-mid"><div class="t1 center">${esc(card.word.fr)}</div><p class="muted center">En anglais ?</p>${mid}</div>${buttons}</div>`;
   },
+  live: { listen: c => listenText(c.s.rec) },
   a: {
     async 'say-it'(d, c) {
       const r = c.s.rec;
       if (r.isRecording) { r.stop(); return; }
-      c.s.spokenOK = null; c.s.listening = true; r.alts = null;
+      c.s.spokenOK = null; c.s.listening = true;
       c.s.selfMode = !canRecognize();
-      await r.start(c.s.selfMode ? { record: true, recognize: false } : { record: false, recognize: true, continuous: false });
+      const en = c.s.queue[c.s.i].word.en;
+      if (c.s.selfMode) await r.start({ record: true, recognize: false });
+      else await r.listenWord(h => Match.vocab(h, en));
       UI.render();
     },
     playback(d, c) { c.s.rec.togglePlayback(); },
-    reveal(d, c) { c.s.revealed = true; if (c.s.rec.isRecording) c.s.rec.stop(); UI.render(); },
+    reveal(d, c) { c.s.revealed = true; c.s.listening = false; if (c.s.rec.isRecording) c.s.rec.stop(); UI.render(); },
     answer(d, c) {
       const card = c.s.queue[c.s.i], ok = d.ok === '1';
       S.answer(card, ok);
       if (ok) { c.s.right++; P.record({ kind: 'vocabAnswer', spoken: c.s.spokenOK === true || (c.s.selfMode && !!c.s.rec.url) }); }
-      Object.assign(c.s, { revealed: false, spokenOK: null, i: c.s.i + 1, selfMode: false });
-      c.s.rec.url = null;
+      Object.assign(c.s, { revealed: false, spokenOK: null, i: c.s.i + 1, selfMode: false, listening: false });
+      c.s.rec.url = null; c.s.rec.note = null;
       UI.render();
     }
   }

@@ -347,16 +347,40 @@ const S = {
 const Match = {
   words(s, extra = "'") { return String(s || '').toLowerCase().replace(/’/g, "'").split(extra === "'-" ? /[^\p{L}'\-]+/u : /[^\p{L}']+/u).filter(Boolean); },
   spoken(en) { return en.split(' (')[0].split(' / ')[0].trim(); },
-  vocab(heard, expected) {
-    const skip = new Set(['to', 'a', 'an', 'the', 'of', 'sb', 'something', 'someone']);
-    const target = this.words(this.spoken(expected), "'-").filter(w => !skip.has(w));
-    const h = new Set(this.words(heard, "'-"));
-    return target.length > 0 && target.every(w => h.has(w));
+  // Mots qui se prononcent pareil (ou variantes d'écriture) : la reconnaissance en écrit un au hasard.
+  same: Object.fromEntries([['three', '3'], ['eight', '8', 'ate'], ['four', '4', 'for'], ['one', '1', 'won'], ['two', '2', 'too'], ['zero', '0'],
+    ["country's", 'countries', 'countrys'], ['allowed', 'aloud'], ['banned', 'band'], ['hair', 'hare'], ['air', 'heir'], ['raise', 'rays', 'raze'], ['raised', 'razed'],
+    ['behaviour', 'behavior'], ['labour', 'labor'], ['ageing', 'aging'], ['polarisation', 'polarization'], ['percent', '%'], ['sum', 'some'], ['cost', 'kost'], ['rose', 'rows'],
+    ['sought', 'sort'], ['through', 'thru'], ['programme', 'program']].flatMap(g => g.map(w => [w, g[0]]))),
+  norm(s) {
+    return String(s || '').toLowerCase().replace(/’/g, "'").replace(/\b([a-z])\.(?=[a-z]\b|\s|$)/g, '$1').replace(/%/g, ' % ')
+      .split(/[^\p{L}\p{N}'%]+/u).map(w => w.replace(/^'+|'+$/g, '')).filter(Boolean).map(w => this.same[w] || w);
   },
-  phono(heard, expected) {
-    const h = this.words(heard);
-    const target = this.words(expected.split('. ')[0]);
-    return target.length > 0 && target.every(w => h.includes(w));
+  // Vrai si le mot est dans la phrase entendue, même coupé en deux (« chat bot » pour « chatbot »).
+  inHeard(word, heard, max = 3) {
+    for (let i = 0; i < heard.length; i++) { let j = ''; for (let n = 0; n < max && i + n < heard.length; n++) { j += heard[i + n]; if (j === word) return true; } }
+    return false;
+  },
+  all(target, heard) { return target.length > 0 && (this.inHeard(target.join(''), heard, 6) || target.every(w => this.inHeard(w, heard))); },
+  vocab(heard, expected) {
+    const skip = new Set(['to', 'two', 'a', 'an', 'the', 'of', 'sb', 'something', 'someone']);
+    return this.all(this.norm(this.spoken(expected)).filter(w => !skip.has(w)), this.norm(heard));
+  },
+  // Mots qui comptent vraiment : le premier d'une paire (think. sink) et, dans une phrase, le verbe en -s.
+  phonoTarget(expected, cat) {
+    const t = this.norm(expected.split('. ')[0]);
+    const s = cat === 's' && t.length > 1 ? t.filter(w => /s$/.test(w)) : [];
+    return s.length ? s : t;
+  },
+  phono(heard, expected, cat) { return this.all(this.phonoTarget(expected, cat), this.norm(heard)); },
+  // Explique ce qui a été entendu à la place, quand l'erreur est nette.
+  phonoHint(hyps, expected, cat) {
+    const h = hyps.flatMap(x => this.norm(x)), t = this.phonoTarget(expected, cat).slice(-1)[0], pair = this.norm(expected.split('. ')[1] || '')[0];
+    if (!h.length || !t) return '';
+    if (pair && h.includes(pair)) return `On entend « ${pair} » à la place de « ${t} ».`;
+    if (cat === 's') { const b = [t.replace(/'?s$/, ''), t.replace(/es$/, '')].find(x => h.includes(x)); if (b) return `On entend « ${b} » : le -s final ne passe pas.`; }
+    if (cat === 'ed') { const b = [t.replace(/ed$/, ''), t.replace(/d$/, '')].find(x => h.includes(x)); if (b) return `On entend « ${b} » : le -ed final ne passe pas.`; }
+    return '';
   }
 };
 
@@ -617,7 +641,7 @@ class Recorder {
   async start({ record = true, recognize = true, continuous = true } = {}) {
     Player.pause(); Speaker.el.pause(); setAudioSession('auto');
     this.transcript = null; this.note = null; this.url = null; this.elapsed = 0; this.parts = []; this.interim = '';
-    this.wantRecognize = recognize && !!SR;
+    this.wantRecognize = recognize && !!SR; this.wordMode = false;
     if (record) {
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -648,25 +672,56 @@ class Recorder {
       const r = new SR();
       r.lang = 'en-GB'; r.continuous = continuous; r.interimResults = true; r.maxAlternatives = 3;
       r.onresult = e => {
-        let interim = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const res = e.results[i];
-          if (res.isFinal) this.parts.push(res[0].transcript); else interim += res[0].transcript;
-          if (!continuous && res.isFinal) this.alts = Array.from(res).map(a => a.transcript);
-        }
-        this.interim = interim;
+        // On relit tous les résultats à chaque fois : Safari renvoie parfois deux fois le même morceau.
+        this.interim = Array.from(e.results).map(x => x[0].transcript.trim()).join(' ');
       };
       r.onerror = e => {
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.note = "Reconnaissance vocale refusée : autorise-la dans Réglages › Safari, ou juge-toi en te réécoutant."; this.wantRecognize = false; }
       };
       r.onend = () => {
         this.listening = false;
+        if (this.interim) { this.parts.push(this.interim); this.interim = ''; }
         if (this.isRecording && this.wantRecognize && continuous) { setTimeout(() => { if (this.isRecording) this.startRecognition(true); }, 200); }
         else if (!continuous && this.isRecording) this.stop();
         else this.finishTranscript();
       };
       r.start(); this.rec = r; this.listening = true;
     } catch (e) { this.note = 'Reconnaissance vocale impossible ici.'; }
+  }
+  // Écoute d'un mot : garde toutes les hypothèses et s'arrête dès que le mot est reconnu.
+  async listenWord(test) {
+    Player.pause(); Speaker.el.pause(); setAudioSession('auto');
+    Object.assign(this, { transcript: null, note: null, url: null, elapsed: 0, hyps: [], heardNow: '', ready: false, wantRecognize: true, isRecording: true, wordMode: true });
+    let r; try { r = new SR(); } catch { this.isRecording = false; this.note = 'Reconnaissance vocale impossible ici.'; this.onChange(); return; }
+    r.lang = 'en-GB'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 5;
+    let quiet = null, done = false;
+    const end = () => {
+      if (done) return; done = true; clearTimeout(quiet); clearTimeout(limit); this.isRecording = false; this.ready = false; this.wordStop = null;
+      try { r.abort(); } catch { }
+      if (!this.note) { this.transcript = this.heardNow || null; if (!this.heardNow) this.note = "Rien n'a été entendu. Attends « Parle maintenant », puis dis le mot près du micro."; }
+      this.onChange();
+    };
+    const limit = setTimeout(end, 9000);
+    this.wordStop = () => { try { r.stop(); } catch { } setTimeout(end, 700); };
+    const ready = () => { if (!done && !this.ready) { this.ready = true; this.onChange(); } };
+    r.onaudiostart = ready; r.onspeechstart = ready; r.onstart = () => setTimeout(ready, 400);
+    r.onresult = e => {
+      if (done) return;
+      const res = Array.from(e.results);
+      for (const x of res) for (const a of Array.from(x)) { const t = a.transcript.trim(); if (t && !this.hyps.includes(t)) this.hyps.push(t); }
+      this.heardNow = res.map(x => x[0].transcript.trim()).join(' ').trim();
+      if (this.heardNow && !this.hyps.includes(this.heardNow)) this.hyps.push(this.heardNow);
+      if (this.hyps.some(test)) return end();
+      clearTimeout(quiet); if (this.heardNow) quiet = setTimeout(end, 1600);
+    };
+    r.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') this.note = "Reconnaissance vocale refusée : active la Dictée (Réglages › Général › Clavier) et le micro pour Safari, ou juge-toi en te réécoutant.";
+      else if (e.error === 'network') this.note = 'La reconnaissance vocale a besoin du réseau. Réessaie quand tu as de la connexion.';
+      else if (e.error === 'audio-capture') this.note = "Le micro n'est pas disponible. Ferme les autres applis qui l'utilisent, puis réessaie.";
+    };
+    r.onend = end;
+    try { r.start(); } catch { this.note = 'La reconnaissance vocale n\'a pas démarré. Réessaie.'; end(); return; }
+    this.onChange();
   }
   finishTranscript() {
     const t = (this.parts.join(' ') + ' ' + (this.interim || '')).replace(/\s+/g, ' ').trim();
@@ -676,6 +731,7 @@ class Recorder {
   }
   stop() {
     if (!this.isRecording) return;
+    if (this.wordMode && this.wordStop) { this.wordStop(); return; }
     this.isRecording = false; clearInterval(this.timer); this.elapsed = (Date.now() - this.t0) / 1000;
     if (this.mr && this.mr.state !== 'inactive') this.mr.stop();
     if (this.rec && this.listening) { try { this.rec.stop(); } catch { } setTimeout(() => { if (this.transcript === null) this.finishTranscript(); }, 1500); }
