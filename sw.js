@@ -2,10 +2,29 @@
 const VERSION = '__V__';
 const SHELL = 'apt-shell-' + VERSION;
 const PRECACHE = __PRECACHE__;
+const VOICES = __VOICES__;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(install().then(() => self.skipWaiting()));
 });
+async function install() {
+  // « reload » : sans ça, le navigateur peut remettre en cache l'ancienne page pendant 10 min.
+  const shell = await caches.open(SHELL);
+  await shell.addAll(PRECACHE.map(u => new Request(u, { cache: 'reload' })));
+  // Les voix ne changent jamais : on ne télécharge que celles qui manquent.
+  const voices = await caches.open('apt-voices');
+  const have = new Set((await voices.keys()).map(r => new URL(r.url).pathname));
+  const missing = [];
+  for (const u of VOICES) {
+    if (have.has(new URL(u, self.registration.scope).pathname)) continue;
+    const old = await caches.match(u);
+    if (old) await voices.put(u, old); else missing.push(u);
+  }
+  // Une voix manquante ne doit pas bloquer la mise à jour : elle sera lue en ligne.
+  voicesLater = Promise.all(missing.map(u => voices.add(u).catch(() => { })));
+  if (missing.length < 20) await voicesLater;
+}
+let voicesLater = null;
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('apt-shell-') && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
