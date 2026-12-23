@@ -563,13 +563,18 @@ const Speaker = {
 };
 
 const Player = {
-  el: new Audio(), id: null, title: '', url: null, blob: null, rate: 1, stale: false, resumeAt: null, tries: 0,
+  el: new Audio(), id: null, title: '', url: null, blob: null, rate: 1, stale: false, resumeAt: null, lastDur: 0, tries: 0,
   init() {
     this.el.preload = 'auto';
     this.el.addEventListener('ended', () => { const id = this.id; this.syncSession(); Store.save('player', null); UI.refresh(); if (id) this.finished(id); });
     ['play', 'pause', 'seeked', 'ratechange'].forEach(ev => this.el.addEventListener(ev, () => this.syncSession()));
     ['play', 'pause'].forEach(ev => this.el.addEventListener(ev, () => UI.refresh()));
-    this.el.addEventListener('loadedmetadata', () => { if (this.resumeAt !== null) { this.el.currentTime = this.resumeAt; this.resumeAt = null; } this.syncSession(); UI.tickNow(); });
+    // Position demandée avant que la piste soit prête : on l'applique dès que possible.
+    ['loadedmetadata', 'durationchange', 'canplay', 'playing'].forEach(ev => this.el.addEventListener(ev, () => {
+      if (this.resumeAt !== null && this.el.readyState >= 1) { const t = this.resumeAt; this.resumeAt = null; this.el.currentTime = t; }
+      if (this.duration) this.lastDur = this.duration;
+      this.syncSession(); UI.tickNow();
+    }));
     // Après un passage en arrière-plan, on recharge la piste avant de la relancer (sinon elle peut avancer sans son).
     document.addEventListener('visibilitychange', () => { if (!document.hidden) return; this.remember(); if (this.el.paused) this.stale = true; });
     this.el.addEventListener('pause', () => this.remember());
@@ -589,26 +594,35 @@ const Player = {
     try { if (this.duration) navigator.mediaSession.setPositionState({ duration: this.duration, playbackRate: this.rate, position: Math.min(this.position, this.duration) }); } catch { }
   },
   // Garde la position : si iOS ferme l'appli, on reprend au même endroit à la réouverture.
-  remember() { if (this.id && !this.el.ended && this.position > 1) Store.save('player', { id: this.id, title: this.title, url: this.url, pos: this.position }); },
+  remember() { if (this.id && !this.el.ended && this.position > 1) Store.save('player', { id: this.id, title: this.title, url: this.url, pos: this.position, dur: this.duration }); },
   restore() {
     const m = Store.load('player', () => ({}));
-    if (m.id && m.url) { this.load(m.id, m.title, m.url); this.resumeAt = m.pos || 0; }
+    if (m.id && m.url) { this.load(m.id, m.title, m.url); this.resumeAt = m.pos || 0; this.lastDur = m.dur || 0; }
   },
   load(id, title, url) {
-    this.tries++; this.resumeAt = null;
+    this.tries++; this.resumeAt = null; this.lastDur = 0;
     this.id = id; this.title = title; this.url = url; this.stale = false;
     if (this.blob) { URL.revokeObjectURL(this.blob); this.blob = null; }
     this.el.src = url; this.el.playbackRate = this.rate;
     // Copie en mémoire : la relance ne dépend plus du réseau.
-    fetch(url).then(r => r.ok ? r.blob() : null).then(b => { if (b && this.url === url && !this.blob) this.blob = URL.createObjectURL(b); }).catch(() => { });
+    fetch(url).then(r => r.ok ? r.blob() : null).then(b => { 
+      if (!b || this.url !== url || this.blob) return;
+      this.blob = URL.createObjectURL(b);
+      // iOS n'a pas pu lire la durée ou se déplacer dans la piste en ligne : on passe à la copie.
+      if (this.el.readyState >= 1 && !this.seekable) this.swap(this.position);
+    }).catch(() => { });
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Anglais PT', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
   },
-  reload() {
-    this.resumeAt = this.el.ended ? 0 : this.position;
-    this.stale = false;
+  reload() { this.swap(this.el.ended ? 0 : this.position); },
+  // Recharge la piste (copie en mémoire si elle est prête) à la position donnée, sans changer lecture/pause.
+  swap(t) {
+    const playing = !this.el.paused && !this.el.ended;
+    this.resumeAt = t; this.stale = false;
     this.el.src = this.blob || this.url;
-    this.el.load();
+    this.el.load(); this.el.playbackRate = this.rate;
+    if (playing) this.el.play().catch(() => { });
   },
+  get seekable() { return isFinite(this.el.duration) && this.el.duration > 0 && this.el.seekable.length > 0 && this.el.seekable.end(this.el.seekable.length - 1) > this.el.duration - 2; },
   play(retry = true) {
     if (!this.id) return;
     Speaker.el.pause(); setAudioSession('playback');
@@ -631,9 +645,16 @@ const Player = {
   pauseForVoice() { this.pause(); },
   get playing() { return !this.el.paused && !!this.id; },
   get position() { return this.resumeAt !== null ? this.resumeAt : (this.el.currentTime || 0); },
-  get duration() { return isFinite(this.el.duration) ? this.el.duration : 0; },
-  seek(t) { if (this.resumeAt !== null) this.resumeAt = t; else this.el.currentTime = t; },
-  skip(d) { this.seek(clamp(this.position + d, 0, this.duration || 1e9)); },
+  get duration() { return isFinite(this.el.duration) && this.el.duration > 0 ? this.el.duration : this.lastDur; },
+  seek(t) {
+    if (!this.id || !isFinite(t)) return;
+    t = clamp(t, 0, this.duration ? Math.max(0, this.duration - 0.3) : 1e9);
+    if (this.resumeAt !== null) this.resumeAt = t;
+    else if (this.blob && !this.el.src.startsWith('blob:')) this.swap(t); // la copie en mémoire accepte toujours le déplacement
+    else this.el.currentTime = t;
+    this.syncSession(); UI.tickNow();
+  },
+  skip(d) { this.seek(this.position + d); },
   setRate(r) { this.rate = r; this.el.playbackRate = r; },
   finished(id) {
     if (id.startsWith('n') || id.startsWith('j-')) P.record({ kind: 'listenNews', id });

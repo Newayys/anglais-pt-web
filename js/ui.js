@@ -54,6 +54,7 @@ const UI = {
   saveScroll() { const c = this.cur(); const el = $('#content'); if (el) this.scrolls.set(c, el.scrollTop); },
 
   refresh() {
+    if (this.scrub) { this.tickNow(); return; } // on ne redessine pas l'écran pendant qu'on fait glisser la barre
     if (this.pending) return;
     this.pending = true;
     requestAnimationFrame(() => {
@@ -99,7 +100,7 @@ const UI = {
     if (!Player.id || this.modal || V[this.cur().v].noMini) { m.innerHTML = ''; m.style.display = 'none'; return; }
     m.style.display = '';
     m.innerHTML = `<button class="mini-play" data-a="mini-toggle">${Player.playing ? Icons.pause : Icons.play}</button>
-      <div class="mini-mid"><div class="mini-title">${esc(Player.title)}</div><div class="bar"><i data-live-mini style="width:0"></i></div></div>
+      <div class="mini-mid"><div class="mini-title">${esc(Player.title)}</div>${H.scrub()}</div>
       <span class="mini-time mono" data-live-mini-t></span>`;
   },
 
@@ -112,14 +113,19 @@ const UI = {
     for (const el of document.querySelectorAll('[data-pl]')) {
       const id = el.dataset.pl, isCur = Player.id === id;
       const pos = isCur ? Player.position : 0, dur = isCur ? Player.duration : 0;
-      const r = el.querySelector('.pl-range'); if (r && !r.matches(':active')) { r.max = Math.max(1, dur); r.value = pos; r.disabled = !isCur; r.style.setProperty('--p', (dur ? pos / dur * 100 : 0) + '%'); }
-      const t = el.querySelector('.pl-pos'); if (t) t.textContent = fmtTime(pos);
-      const d = el.querySelector('.pl-dur'); if (d) d.textContent = dur ? '-' + fmtTime(dur - pos) : '';
+      const s = el.querySelector('.scrub'); if (s) this.paintScrub(s, isCur, pos, dur);
+      const t = el.querySelector('.pl-pos'); if (t) t.textContent = fmtTime(this.scrub && this.scrub.el === s ? this.scrub.f * dur : pos);
+      const d = el.querySelector('.pl-dur'); if (d) d.textContent = dur ? '-' + fmtTime(dur - (this.scrub && this.scrub.el === s ? this.scrub.f * dur : pos)) : '';
       const b = el.querySelector('.pl-main'); if (b) { const h = isCur && Player.playing ? Icons.pause : Icons.play; if (b.dataset.st !== h.length + '' + (isCur && Player.playing)) { b.innerHTML = h; b.dataset.st = h.length + '' + (isCur && Player.playing); } }
       const rate = el.querySelector('.pl-rate'); if (rate) rate.textContent = '×' + String(Player.rate).replace('.', ',');
     }
-    const bar = document.querySelector('[data-live-mini]'); if (bar) bar.style.width = (Player.duration ? Player.position / Player.duration * 100 : 0) + '%';
-    const mt = document.querySelector('[data-live-mini-t]'); if (mt) mt.textContent = fmtTime(Player.position);
+    const ms = $('#mini .scrub'); if (ms) this.paintScrub(ms, !!Player.id, Player.position, Player.duration);
+    const mt = document.querySelector('[data-live-mini-t]'); if (mt) mt.textContent = fmtTime(this.scrub && this.scrub.el === ms ? this.scrub.f * Player.duration : Player.position);
+  },
+  paintScrub(s, on, pos, dur) {
+    const f = this.scrub && this.scrub.el === s ? this.scrub.f : (dur ? clamp(pos / dur, 0, 1) : 0);
+    s.style.setProperty('--p', f * 100 + '%'); s.classList.toggle('off', !on || !dur);
+    s.setAttribute('aria-valuenow', Math.round(f * 100)); s.setAttribute('aria-valuetext', fmtTime(f * dur));
   },
 
   toast(g) {
@@ -169,10 +175,12 @@ const H = {
   link(label, a, x = {}) { return H.btn(label, a, x, 'link'); },
   progress(v, total, color = Theme.accent) { const p = total > 0 ? clamp(v / total, 0, 1) * 100 : 0; return `<div class="bar"><i style="width:${p}%;background:${color}"></i></div>`; },
   steps(labels, current) { return `<div class="steps">${labels.map((l, i) => `<div class="${i <= current ? 'on' : ''} ${i === current ? 'cur' : ''}"><i></i><span>${esc(l)}</span></div>`).join('')}</div>`; },
+  // Barre de lecture : on touche ou on glisse n'importe où dessus.
+  scrub() { return '<div class="scrub off" role="slider" tabindex="0" aria-label="Position dans l\'audio" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div>'; },
   player(id, title, url) {
     if (!url) return '<div class="muted">Pas d\'audio pour ce sujet.</div>';
     return `<div class="player" data-pl="${esc(id)}">
-      <input type="range" class="pl-range" min="0" max="1" step="0.1" value="0" data-in="pl-seek" disabled>
+      ${H.scrub()}
       <div class="pl-times mono"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div>
       <div class="pl-ctrls">
         <button class="pl-rate" data-a="pl-rate"></button>
@@ -270,7 +278,7 @@ const A = { // actions globales
   push(d) { UI.push(d.v, d.p ? JSON.parse(d.p) : {}); },
   copy(d) { copyText(d.t).then(ok => UI.flash(ok ? 'Copié, prêt à coller dans Claude' : 'Copie impossible')); }
 };
-const IN = { 'pl-seek'(v, el) { Player.seek(+v); } };
+const IN = {};
 
 function bindEvents() {
   document.addEventListener('click', e => {
@@ -297,9 +305,27 @@ function bindEvents() {
     const el = e.target; if (!el.dataset || !el.dataset.disc) return;
     const c = UI.cur(); c.s.disc = c.s.disc || {}; c.s.disc[el.dataset.disc] = el.open;
   }, true);
+  // Barre de lecture : le son se déplace quand on lâche.
+  const frac = (el, x) => { const r = el.getBoundingClientRect(); return clamp((x - r.left) / r.width, 0, 1); };
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.scrub'); if (!el || el.classList.contains('off') || UI.scrub) return;
+    UI.scrub = { el, id: e.pointerId, f: frac(el, e.clientX) }; el.classList.add('drag');
+    try { el.setPointerCapture(e.pointerId); } catch { }
+    UI.tickNow();
+  });
+  document.addEventListener('pointermove', e => { const s = UI.scrub; if (s && s.id === e.pointerId) { s.f = frac(s.el, e.clientX); UI.tickNow(); } });
+  const drop = ok => e => {
+    const s = UI.scrub; if (!s || s.id !== e.pointerId) return;
+    UI.scrub = null; s.el.classList.remove('drag');
+    if (ok) Player.seek(s.f * Player.duration);
+    UI.refresh();
+  };
+  document.addEventListener('pointerup', drop(true));
+  document.addEventListener('pointercancel', drop(false));
+  document.addEventListener('keydown', e => { if (e.target.closest?.('.scrub') && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); Player.skip(e.key === 'ArrowLeft' ? -5 : 5); } });
   // Balayage depuis le bord gauche pour revenir en arrière, comme sur iOS.
   let sx = null, sy = null;
-  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX < 24) { sx = t.clientX; sy = t.clientY; } else sx = null; }, { passive: true });
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX < 24 && !e.target.closest('.scrub')) { sx = t.clientX; sy = t.clientY; } else sx = null; }, { passive: true });
   document.addEventListener('touchend', e => {
     if (sx === null) return; const t = e.changedTouches[0];
     if (t.clientX - sx > 80 && Math.abs(t.clientY - sy) < 60) UI.back(); sx = null;
