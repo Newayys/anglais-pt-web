@@ -126,12 +126,14 @@ V.subject = {
       ${H.card(H.player(s.id, `Sujet ${s.id}`, C.audioURL(s.id)))}
       <p class="small muted">Écoutes : ${st.listens}</p>
       ${H.btn(`🎙️ Faire une séance palier ${P.state.palier} sur ce sujet`, 'push', { v: 'session', p: JSON.stringify({ id: s.id, palier: P.state.palier }) }, 'primary big')}
+      ${st.done ? `<p style="color:${Theme.good}"><b>✔︎ Sujet fait</b></p>${H.link('Remettre dans « Pas encore faits »', 'done')}` : H.btn('✔︎ Marquer comme fait', 'done', {}, 'secondary')}
       ${H.link(st.review ? '🔖 Retirer de « À revoir »' : '🔖 Mettre dans « À revoir »', 'review')}
       ${st.unlocked ? planCard(C.plan(s)) + H.card(`<div class="card-h">Le texte</div><p class="small muted">${esc(s.s)}</p><p class="text">${esc(s.x)}</p>`)
         : H.card(`<div class="card-h">🔒 Texte et pistes verrouillés</div><p class="small">Ils s'ouvrent quand tu as fait une séance sur ce sujet. Règle d'or : enregistre-toi avant de regarder.</p>${H.link('Ouvrir quand même', 'unlock')}`)}
     </div>`;
   },
   a: {
+    done(d, c) { P.toggleDone(c.p.id); UI.render(); },
     review(d, c) { P.toggleReview(c.p.id); UI.render(); },
     unlock(d, c) { UI.confirm('Si tu lis le texte maintenant, une séance sur ce sujet ne comptera plus comme honnête.', 'Ouvrir le texte', () => { P.unlockText(c.p.id); UI.render(); }); }
   }

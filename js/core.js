@@ -273,6 +273,8 @@ const P = {
   setDailyGoal(x) { this.state.dailyGoal = x; this.save(); },
   markListened(id) { const s = this.status(id); s.listens++; this.setStatus(id, s); this.record({ kind: 'listenSubject', id }); },
   toggleReview(id) { const s = this.status(id); s.review = !s.review; this.setStatus(id, s); this.save(); },
+  // Coché à la main : pas d'XP, et le texte reste verrouillé.
+  toggleDone(id) { const s = this.status(id); s.done = !s.done; this.setStatus(id, s); this.save(); },
   unlockText(id) { const s = this.status(id); s.unlocked = true; this.setStatus(id, s); this.save(); },
   logSession(log) {
     this.state.sessions.unshift(log);
