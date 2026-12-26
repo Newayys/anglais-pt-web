@@ -199,12 +199,15 @@ V.minesExam = {
         ${r.url ? H.btn(r.playing ? '⏹ Arrêter' : '▶ Réécouter mon oral', 'playback', {}, 'link') : ''}
         ${r.transcript ? H.btn('📋 Copier pour une correction', 'copy', { t: `Corrige mon oral d'anglais Mines-Télécom (présentation, réaction à un document, mise en situation). Transcription automatique :\n${r.transcript}` }, 'link') : ''}`);
     } else if (!st.started) html += H.btn('🚪 Entrer dans la salle', 'enterRoom', {}, 'primary big');
-    else html += H.btn(st.phase === 3 && st.q >= qs.length - 1 ? 'Terminer l\'oral' : 'Suivant →', 'next', {}, 'primary big');
+    else if (r.paused) html += `<p class="center"><b>⏸ En pause : le micro est coupé.</b></p>` + H.btn('▶ Reprendre', 'resume', {}, 'primary big');
+    else html += H.btn(st.phase === 3 && st.q >= qs.length - 1 ? 'Terminer l\'oral' : 'Suivant →', 'next', {}, 'primary big') + (r.isRecording ? H.btn('⏸ Mettre en pause', 'pause', {}, 'secondary') : '');
     return html + '</div>';
   },
   live: { clock(c) { const e = c.s.rec.elapsed; return `<span style="color:${e > 1200 ? Theme.flame : 'inherit'}">${fmtTime(e)}</span>`; } },
   a: {
     async enterRoom(d, c) { c.s.started = true; V.minesExam.say(c); UI.render(); await c.s.rec.start({ record: true, recognize: true, continuous: true }); },
+    pause(d, c) { Speaker.el.pause(); c.s.rec.pause(); },
+    async resume(d, c) { await c.s.rec.resume(); },
     again(d, c) { V.minesExam.say(c); },
     next(d, c) {
       const st = c.s, qs = V.minesExam.questions(c);

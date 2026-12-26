@@ -36,6 +36,7 @@ V.today = {
         <span class="bc-main"><b>${st.boostersToOpen > 0 ? `${st.boostersToOpen} booster(s) de créatures` : 'Prochain booster'}</b>
           ${H.progress(st.boosterGauge, Rewards.xpPerBooster, Theme.gold)}<small>${st.boosterGauge} / ${Rewards.xpPerBooster} XP</small></span>
         ${st.boostersToOpen ? '<span class="bc-open">Ouvrir</span>' : ''}</button>
+      ${pausedRow()}
       <h3 class="h3">Ta dose de 10 min</h3>
       ${doseRow('push', { v: 'journal' }, '🎧', '#14b8b8', 'Le journal du matin', Journal.latest?.title || "L'actualité du jour en 5 brèves", '+8 XP')}
       ${doseRow('push', { v: 'vocabSession', p: '{}' }, '🗂️', Theme.good, 'Vocabulaire', due ? `${due} mot(s) à revoir aujourd'hui` : 'De nouveaux mots du concours', '+2 à 4 XP / mot')}
@@ -49,6 +50,16 @@ V.today = {
   a: { booster() { UI.openModal('booster'); } }
 };
 
+// Séance mise en pause pendant la préparation : gardée même si l'iPhone ferme l'appli.
+const PausedSession = {
+  get() { const m = Store.load('sessionPause', () => ({})); return m.id ? m : null; },
+  set(m) { Store.save('sessionPause', m); }
+};
+function pausedRow() {
+  const m = PausedSession.get(); if (!m) return '';
+  return H.card(`<div class="card-h">⏸ Séance en pause</div><p class="small muted">Sujet ${esc(m.id)} · palier ${m.palier} · préparation arrêtée à ${fmtTime(m.prep)}</p>${H.btn('▶ Retrouver ma séance', 'push', { v: 'session', p: JSON.stringify({ id: m.id, palier: m.palier, resume: true }) }, 'primary')}`, 'tint-orange');
+}
+
 function installHint() {
   const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   if (standalone) return '';
@@ -60,7 +71,8 @@ V.oral = {
   title: 'Oral', large: true,
   render() {
     const p = C.palier(P.state.palier), s = suggestedSubject(), st = P.state;
-    let html = `<div class="list"><div class="row-block">
+    const paused = pausedRow();
+    let html = `${paused ? `<div class="pad-x">${paused}</div>` : ''}<div class="list"><div class="row-block">
       <div class="kv"><span class="cap accent">Palier ${p.n} sur 5</span><span class="cap">${Math.min(3, P.successes(p.n))}/3 réussies</span></div>
       <div class="caps">${[1, 2, 3, 4, 5].map(i => `<i style="background:${i < p.n ? Theme.good : i === p.n ? Theme.accent : 'var(--fill)'}"></i>`).join('')}</div>
       <div class="t3">${esc(p.t)}</div><p>${esc(p.do)}</p>
@@ -189,9 +201,11 @@ V.session = {
     if (!c.s.init) {
       Object.assign(c.s, { init: true, step: 0, notes: ['', '', '', ''], sCount: 0, honest: !P.status(c.p.id).unlocked, wasUnlocked: P.status(c.p.id).unlocked });
       c.s.rec = new Recorder();
+      const m = c.p.resume && PausedSession.get();
+      if (m && m.id === c.p.id) Object.assign(c.s, { step: 1, notes: m.notes, prepBase: m.prep, paused: true });
     }
   },
-  leave(c) { if (c.s.rec?.isRecording && UI.cur() === c) { } },
+  prepTime(st) { return (st.prepBase || 0) + (st.paused ? 0 : (Date.now() - st.prepStart) / 1000); },
   render(c) {
     const s = C.subject(c.p.id), p = C.palier(c.p.palier), st = c.s;
     let body = '';
@@ -199,9 +213,15 @@ V.session = {
       <p class="small muted">Comme au concours : pas de titre ni de source. Écoute 1 sans rien noter, puis remplis tes 4 cases.</p>
       ${H.card(H.player(s.id, `Séance ${s.id}`, C.audioURL(s.id)))}
       ${H.btn('⏱️ Lancer la préparation', 'startPrep', {}, 'primary big')}`;
+    else if (st.step === 1 && st.paused) body = `<div class="center"><div class="big-emoji">⏸</div><h2 class="t2">Séance en pause</h2>
+      <div class="timer huge mono" data-live="prep"></div>
+      <p class="small muted">Le chrono est arrêté et tes notes sont gardées. Tu peux quitter l'appli : tu retrouveras ta séance dans l'onglet Oral.</p>
+      ${H.btn('▶ Reprendre', 'resumePrep', {}, 'primary big')}
+      ${H.link('Abandonner cette séance', 'dropPrep')}</div>`;
     else if (st.step === 1) {
       const plan = C.plan(s);
       body = `<div class="timer-row"><span class="timer mono" data-live="prep"></span><span class="small muted">${p.prep > 0 ? `de préparation (${esc(p.prepTxt)})` : 'chrono libre'}</span></div>
+      ${H.btn('⏸ Mettre en pause', 'pausePrep', {}, 'secondary')}
       ${H.card(H.player(s.id, `Séance ${s.id}`, C.audioURL(s.id)))}
       <div class="card-h">Tes 4 cases (des mots-clés, pas de phrases)</div>
       ${['Qui / quoi', 'Faits et chiffres', 'Ce qui pousse (POUR)', 'Ce qui coince (CONTRE)'].map((l, i) => `<label class="field"><span>${l}</span><textarea rows="2" data-in="note" data-i="${i}" placeholder="…">${esc(st.notes[i])}</textarea></label>`).join('')}
@@ -216,6 +236,8 @@ V.session = {
         <div data-live="talkbar"></div>
         <p class="small muted">Pense aux -s : the journalist explainS, it dependS on, costS.</p>
         <p class="small muted">Finis par : « That's the end of my commentary. »</p>
+        ${st.rec.paused ? `<p><b>⏸ En pause : le micro est coupé.</b></p><p class="small muted">Laisse l'appli ouverte en arrière-plan. Si l'iPhone la ferme, ce que tu viens d'enregistrer est perdu.</p>` : ''}
+        ${st.rec.isRecording ? (st.rec.paused ? H.btn('▶ Reprendre', 'resumeTalk', {}, 'primary big') : H.btn('⏸ Mettre en pause', 'pauseTalk', {}, 'secondary big')) : ''}
         ${st.rec.isRecording ? H.btn('⏹ J\'ai fini', 'stopTalk', {}, 'primary big red') : H.btn('🎙️ Démarrer l\'enregistrement', 'startTalk', {}, 'primary big')}
         ${SR ? '' : '<p class="small muted">La transcription n\'est pas disponible dans ce navigateur : le débit ne sera pas mesuré.</p>'}
       </div>`;
@@ -250,16 +272,24 @@ V.session = {
       ${H.btn('📄 Voir le texte et le plan', 'push', { v: 'subject', p: JSON.stringify({ id: s.id }) }, 'secondary')}</div>`;
   },
   live: {
-    prep(c) { const p = C.palier(c.p.palier); const el = (Date.now() - c.s.prepStart) / 1000; const left = p.prep - el; return `<span style="color:${p.prep > 0 && left < 60 ? Theme.flame : 'inherit'}">${p.prep > 0 ? fmtTime(Math.max(0, left)) : fmtTime(el)}</span>`; },
+    prep(c) { const p = C.palier(c.p.palier); const el = V.session.prepTime(c.s); const left = p.prep - el; return `<span style="color:${p.prep > 0 && left < 60 ? Theme.flame : 'inherit'}">${p.prep > 0 ? fmtTime(Math.max(0, left)) : fmtTime(el)}</span>`; },
     talk(c) { const p = C.palier(c.p.palier), e = c.s.rec.elapsed; const col = e > (p.talk[p.talk.length - 1] || 600) ? Theme.flame : e >= p.min ? Theme.good : 'inherit'; return `<span style="color:${col}">${fmtTime(e)}</span>`; },
     talkbar(c) { const p = C.palier(c.p.palier); return H.progress(Math.min(c.s.rec.elapsed, p.min), p.min, Theme.good); }
   },
   in: { note(v, c, el) { c.s.notes[+el.dataset.i] = v; } },
   ch: { honest(v, c) { c.s.honest = v; UI.render(); } },
   a: {
-    startPrep(d, c) { c.s.prepStart = Date.now(); c.s.step = 1; UI.render(true); },
+    startPrep(d, c) { c.s.prepBase = 0; c.s.prepStart = Date.now(); c.s.step = 1; UI.render(true); },
+    pausePrep(d, c) {
+      const st = c.s; st.prepBase = V.session.prepTime(st); st.paused = true; Player.pause();
+      PausedSession.set({ id: c.p.id, palier: c.p.palier, prep: st.prepBase, notes: st.notes }); UI.render(true);
+    },
+    resumePrep(d, c) { c.s.prepStart = Date.now(); c.s.paused = false; PausedSession.set({}); UI.render(true); },
+    dropPrep() { UI.confirm('Abandonner cette séance ? Tes notes seront effacées.', 'Abandonner', () => { PausedSession.set({}); UI.back(); }); },
+    pauseTalk(d, c) { c.s.rec.pause(); },
+    async resumeTalk(d, c) { await c.s.rec.resume(); },
     async startTalk(d, c) {
-      if (c.s.step === 1) c.s.prepElapsed = (Date.now() - c.s.prepStart) / 1000;
+      if (c.s.step === 1) c.s.prepElapsed = V.session.prepTime(c.s);
       Player.pause(); c.s.step = 2; UI.render(true);
       await c.s.rec.start({ record: true, recognize: true, continuous: true });
     },

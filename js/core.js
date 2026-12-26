@@ -677,30 +677,52 @@ class Recorder {
     Player.pause(); Speaker.el.pause(); setAudioSession('auto');
     this.transcript = null; this.note = null; this.url = null; this.elapsed = 0; this.parts = []; this.interim = '';
     this.wantRecognize = recognize && !!SR; this.wordMode = false;
-    if (record) {
-      try {
-        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const type = ['audio/mp4', 'audio/webm', ''].find(t => !t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t)));
-        this.mr = new MediaRecorder(this.stream, type ? { mimeType: type } : undefined);
-        this.chunks = [];
-        this.mr.ondataavailable = e => e.data.size && this.chunks.push(e.data);
-        this.mr.onstop = () => {
-          const blob = new Blob(this.chunks, { type: this.mr.mimeType || 'audio/mp4' });
-          this.url = URL.createObjectURL(blob);
-          this.stream.getTracks().forEach(t => t.stop());
-          this.onChange();
-        };
-        this.mr.start(1000);
-      } catch (e) {
-        this.denied = true; this.onChange(); return false;
-      }
-    }
-    this.t0 = Date.now(); this.isRecording = true;
-    this.timer = setInterval(() => { this.elapsed = (Date.now() - this.t0) / 1000; }, 250);
+    this.paused = false; this.record = record; this.urls = []; this.base = 0;
+    if (record && !(await this.openMic())) { this.onChange(); return false; }
+    this.isRecording = true; this.runClock();
     if (this.wantRecognize) this.startRecognition(continuous);
     else if (recognize && !SR) this.note = "La reconnaissance vocale n'est pas disponible ici : réécoute-toi pour juger.";
     this.onChange();
     return true;
+  }
+  runClock() {
+    this.t0 = Date.now();
+    this.timer = setInterval(() => { this.elapsed = this.base + (Date.now() - this.t0) / 1000; }, 250);
+  }
+  stopClock() { clearInterval(this.timer); this.base += (Date.now() - this.t0) / 1000; this.elapsed = this.base; }
+  // Ouvre le micro et enregistre un morceau. Une pause ferme le micro, la reprise ouvre un nouveau morceau.
+  async openMic() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ['audio/mp4', 'audio/webm', ''].find(t => !t || (window.MediaRecorder && MediaRecorder.isTypeSupported(t)));
+      const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      const chunks = [], urls = this.urls, slot = urls.push(null) - 1;
+      mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+      mr.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        if (chunks.length) urls[slot] = URL.createObjectURL(new Blob(chunks, { type: mr.mimeType || 'audio/mp4' }));
+        if (urls === this.urls) this.url = urls.find(Boolean) || null;
+        this.onChange();
+      };
+      mr.start(1000); this.mr = mr; this.denied = false;
+      return true;
+    } catch { this.denied = true; return false; }
+  }
+  pause() {
+    if (!this.isRecording || this.paused || this.wordMode) return;
+    this.paused = true; this.stopClock();
+    if (this.mr && this.mr.state !== 'inactive') this.mr.stop();
+    if (this.rec && this.listening) { try { this.rec.stop(); } catch { } }
+    this.onChange();
+  }
+  async resume() {
+    if (!this.paused || this.resuming) return;
+    this.resuming = true; Player.pause(); Speaker.el.pause(); setAudioSession('auto');
+    const ok = !this.record || await this.openMic();
+    this.resuming = false;
+    if (!this.isRecording) { if (ok && this.mr && this.mr.state !== 'inactive') this.mr.stop(); return; } // terminé entre-temps
+    if (ok) { this.paused = false; this.runClock(); if (this.wantRecognize && !this.listening) this.startRecognition(true); }
+    this.onChange();
   }
   startRecognition(continuous) {
     try {
@@ -716,7 +738,8 @@ class Recorder {
       r.onend = () => {
         this.listening = false;
         if (this.interim) { this.parts.push(this.interim); this.interim = ''; }
-        if (this.isRecording && this.wantRecognize && continuous) { setTimeout(() => { if (this.isRecording) this.startRecognition(true); }, 200); }
+        if (this.isRecording && this.paused) return;
+        if (this.isRecording && this.wantRecognize && continuous) { setTimeout(() => { if (this.isRecording && !this.paused && !this.listening) this.startRecognition(true); }, 200); }
         else if (!continuous && this.isRecording) this.stop();
         else this.finishTranscript();
       };
@@ -767,7 +790,8 @@ class Recorder {
   stop() {
     if (!this.isRecording) return;
     if (this.wordMode && this.wordStop) { this.wordStop(); return; }
-    this.isRecording = false; clearInterval(this.timer); this.elapsed = (Date.now() - this.t0) / 1000;
+    if (!this.paused) this.stopClock();
+    this.isRecording = false; this.paused = false;
     if (this.mr && this.mr.state !== 'inactive') this.mr.stop();
     if (this.rec && this.listening) { try { this.rec.stop(); } catch { } setTimeout(() => { if (this.transcript === null) this.finishTranscript(); }, 1500); }
     else if (this.wantRecognize) this.finishTranscript();
@@ -776,9 +800,9 @@ class Recorder {
   get live() { return ((this.parts || []).join(' ') + ' ' + (this.interim || '')).trim(); }
   togglePlayback() {
     if (!this.url) return;
-    if (!this.audio) { this.audio = new Audio(); this.audio.onended = () => { this.playing = false; this.onChange(); }; }
+    if (!this.audio) { this.audio = new Audio(); this.audio.onended = () => { if (this.queue.length) { this.audio.src = this.queue.shift(); this.audio.play(); } else { this.playing = false; this.onChange(); } }; }
     if (this.playing) { this.audio.pause(); this.playing = false; }
-    else { Player.pause(); setAudioSession('playback'); this.audio.src = this.url; this.audio.play(); this.playing = true; }
+    else { Player.pause(); setAudioSession('playback'); this.queue = this.urls.filter(Boolean); this.audio.src = this.queue.shift(); this.audio.play(); this.playing = true; }
     this.onChange();
   }
   dispose() { if (this.isRecording) this.stop(); if (this.audio) this.audio.pause(); }
