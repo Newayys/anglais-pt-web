@@ -507,26 +507,46 @@ const Journal = {
   get list() { return (this.index?.days || []).slice(0, 14).filter(r => this.days[r.date]); },
   get latest() { const l = this.list; return l.length ? this.days[l[0].date] : null; },
   audioURL(date) { const r = (this.index?.days || []).find(d => d.date === date); return r ? this.base + r.audio : null; },
+  api: 'https://api.github.com/repos/Newayys/anglais-pt-journal/contents/',
+  note: null,
+  // Un fichier du journal : GitHub « raw » d'abord, l'API GitHub ensuite (autre adresse, utile si raw est bloqué).
+  // Le service worker marque « x-apt-offline » une vieille copie servie faute de réseau : on ne la prend pas pour une réponse fraîche.
+  async get(path) {
+    try {
+      const r = await fetch(this.base + path + '?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok && !r.headers.get('x-apt-offline')) return r;
+    } catch { }
+    const r = await fetch(this.api + path + '?ref=main&t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    this.viaApi = true;
+    // Copie gardée sous l'adresse raw : le lecteur la retrouve même si raw reste bloqué.
+    if ('caches' in window) { const cl = r.clone(); caches.open('apt-runtime').then(c => c.put(this.base + path, cl)).catch(() => { }); }
+    return r;
+  },
   async refresh(force) {
     if (this.loading) return;
     if (!force && Date.now() - this.lastCheck < 15 * 60 * 1000) return;
-    this.loading = true; this.error = null; UI.refresh();
+    this.loading = true; this.error = null; this.note = null; this.viaApi = false; UI.refresh();
     try {
-      const r = await fetch(this.base + 'index.json?t=' + Date.now(), { cache: 'no-store' });
-      if (!r.ok) throw new Error(r.status);
-      const index = await r.json();
+      const index = await (await this.get('index.json')).json();
+      let added = 0;
       for (const ref of index.days.slice(0, 14)) {
         if (this.days[ref.date]) continue;
-        const dr = await fetch(this.base + ref.data);
-        if (dr.ok) this.days[ref.date] = await dr.json();
+        try { this.days[ref.date] = await (await this.get(ref.data)).json(); added++; } catch { }
       }
       const keep = new Set(index.days.slice(0, 14).map(d => d.date));
       for (const k of Object.keys(this.days)) if (!keep.has(k)) delete this.days[k];
       this.index = index; this.buildWordMap(); this.cacheSave();
+      const hm = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      this.note = (added ? `${added} nouvelle${added > 1 ? 's' : ''} édition${added > 1 ? 's' : ''} téléchargée${added > 1 ? 's' : ''}` : 'Aucune nouvelle édition pour l\'instant') + ` (vérifié à ${hm}).`;
       // Pré-charge l'audio de la dernière édition pour l'écoute hors ligne.
-      if (index.days[0] && 'caches' in window) caches.open('apt-runtime').then(c => c.add(this.base + index.days[0].audio)).catch(() => { });
+      if (index.days[0] && 'caches' in window) {
+        const a = index.days[0].audio;
+        if (this.viaApi) this.get(a).catch(() => { });
+        else caches.open('apt-runtime').then(c => c.add(this.base + a)).catch(() => { });
+      }
     } catch (e) {
-      this.error = this.latest ? "Pas de nouvelle édition téléchargée. Tu peux écouter les éditions déjà enregistrées." : "Le journal n'a pas pu être téléchargé. Vérifie ta connexion.";
+      this.error = (this.latest ? "Impossible de joindre GitHub pour chercher une nouvelle édition. " : "Le journal n'a pas pu être téléchargé. ") + "Vérifie ta connexion, ou essaie en 4G si tu es en Wi-Fi.";
     }
     this.loading = false; this.lastCheck = Date.now(); UI.refresh();
   }

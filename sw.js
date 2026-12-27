@@ -46,13 +46,18 @@ self.addEventListener('fetch', e => {
   // Journal (dépôt GitHub) : réseau d'abord, copie hors ligne ensuite.
   if (url.hostname === 'raw.githubusercontent.com') {
     e.respondWith(fetch(req).then(r => { if (r.ok) { const cl = r.clone(); caches.open('apt-runtime').then(c => c.put(url.origin + url.pathname, cl)); } return r; })
-      .catch(() => caches.open('apt-runtime').then(c => c.match(url.origin + url.pathname)).then(h => h || Response.error())));
+      .catch(() => caches.open('apt-runtime').then(c => c.match(url.origin + url.pathname)).then(h => h ? offline(h, req) : Response.error())));
     return;
   }
   if (url.origin === location.origin) {
     e.respondWith(caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(h => h ? rangeable(h, req) : fetch(req).catch(() => caches.match('./'))));
   }
 });
+// Vieille copie servie faute de réseau : marquée pour que l'appli ne la prenne pas pour une réponse fraîche.
+async function offline(h, req) {
+  const headers = new Headers(h.headers); headers.set('x-apt-offline', '1');
+  return rangeable(new Response(await h.arrayBuffer(), { status: 200, headers }), req);
+}
 // Safari demande souvent les MP3 par morceaux (Range) : on découpe la réponse en cache.
 async function rangeable(resp, req) {
   const range = req.headers.get('range');

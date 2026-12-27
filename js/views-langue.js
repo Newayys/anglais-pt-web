@@ -271,6 +271,7 @@ V.journal = {
     let html = '<div class="pad">';
     if (Journal.error) html += `<p class="small warn">📶 ${esc(Journal.error)}</p>`;
     if (Journal.loading) html += `<p class="small muted">Téléchargement de l'édition…</p>`;
+    else if (Journal.note) html += `<p class="small muted">${esc(Journal.note)}</p>`;
     if (day) {
       if (list.length > 1) html += H.select(list.map(r => [r.date, DayKey.label(r.date)]), date, 'date', 'Édition');
       html += `<div class="cap accent">${esc(DayKey.label(date))}</div><h2 class="t2">${esc(day.title)}</h2>
