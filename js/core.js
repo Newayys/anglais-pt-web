@@ -511,12 +511,19 @@ const Journal = {
   note: null,
   // Un fichier du journal : GitHub « raw » d'abord, l'API GitHub ensuite (autre adresse, utile si raw est bloqué).
   // Le service worker marque « x-apt-offline » une vieille copie servie faute de réseau : on ne la prend pas pour une réponse fraîche.
+  // Sans délai maximum, une requête qui ne répond jamais bloquait le journal sur « Téléchargement… ».
+  async timed(url, opts = {}, ms = 15000) {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms);
+    try { const r = await fetch(url, { ...opts, signal: ac.signal }); if (/\.json/.test(url)) await r.clone().text(); return r; }
+    finally { clearTimeout(t); }
+  },
   async get(path) {
-    try {
-      const r = await fetch(this.base + path + '?t=' + Date.now(), { cache: 'no-store' });
+    // Si raw n'a pas répondu une fois pendant cette recherche, on passe directement par l'API.
+    if (!this.viaApi) try {
+      const r = await this.timed(this.base + path + '?t=' + Date.now(), { cache: 'no-store' });
       if (r.ok && !r.headers.get('x-apt-offline')) return r;
     } catch { }
-    const r = await fetch(this.api + path + '?ref=main&t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+    const r = await this.timed(this.api + path + '?ref=main&t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' }, 30000);
     if (!r.ok) throw new Error(r.status);
     this.viaApi = true;
     // Copie gardée sous l'adresse raw : le lecteur la retrouve même si raw reste bloqué.
@@ -524,9 +531,10 @@ const Journal = {
     return r;
   },
   async refresh(force) {
-    if (this.loading) return;
+    // Une recherche restée bloquée plus d'une minute (appli endormie par iOS) ne doit pas empêcher la suivante.
+    if (this.loading && Date.now() - this.loadStart < 60 * 1000) return;
     if (!force && Date.now() - this.lastCheck < 15 * 60 * 1000) return;
-    this.loading = true; this.error = null; this.note = null; this.viaApi = false; UI.refresh();
+    this.loading = true; this.loadStart = Date.now(); this.error = null; this.note = null; this.viaApi = false; UI.refresh();
     try {
       const index = await (await this.get('index.json')).json();
       let added = 0;

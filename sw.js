@@ -44,8 +44,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   // Journal (dépôt GitHub) : réseau d'abord, copie hors ligne ensuite.
-  if (url.hostname === 'raw.githubusercontent.com') {
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const cl = r.clone(); caches.open('apt-runtime').then(c => c.put(url.origin + url.pathname, cl)); } return r; })
+  // Les fichiers JSON passent directement : l'appli les garde elle-même. Seul l'audio a une copie hors ligne.
+  if (url.hostname === 'raw.githubusercontent.com' && url.pathname.endsWith('.mp3')) {
+    e.respondWith(timeout(fetch(req), 20000).then(r => { if (r.status === 200) { const cl = r.clone(); caches.open('apt-runtime').then(c => c.put(url.origin + url.pathname, cl)); } return r; })
       .catch(() => caches.open('apt-runtime').then(c => c.match(url.origin + url.pathname)).then(h => h ? offline(h, req) : Response.error())));
     return;
   }
@@ -53,6 +54,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(req, { ignoreSearch: req.mode === 'navigate' }).then(h => h ? rangeable(h, req) : fetch(req).catch(() => caches.match('./'))));
   }
 });
+function timeout(p, ms) { return Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]); }
 // Vieille copie servie faute de réseau : marquée pour que l'appli ne la prenne pas pour une réponse fraîche.
 async function offline(h, req) {
   const headers = new Headers(h.headers); headers.set('x-apt-offline', '1');
