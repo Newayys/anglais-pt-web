@@ -517,18 +517,28 @@ const Journal = {
     try { const r = await fetch(url, { ...opts, signal: ac.signal }); if (/\.json/.test(url)) await r.clone().text(); return r; }
     finally { clearTimeout(t); }
   },
-  async get(path) {
+  async get(path, skipRaw = false) {
     // Si raw n'a pas répondu une fois pendant cette recherche, on passe directement par l'API.
-    if (!this.viaApi) try {
+    if (!this.viaApi && !(skipRaw && this.rawDown)) try {
       const r = await this.timed(this.base + path + '?t=' + Date.now(), { cache: 'no-store' });
-      if (r.ok && !r.headers.get('x-apt-offline')) return r;
+      if (r.ok && !r.headers.get('x-apt-offline')) { if (path === 'index.json') this.setRawDown(false); return r; }
     } catch { }
+    if (path === 'index.json') this.setRawDown(true);
     const r = await this.timed(this.api + path + '?ref=main&t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' }, 30000);
     if (!r.ok) throw new Error(r.status);
     this.viaApi = true;
     // Copie gardée sous l'adresse raw : le lecteur la retrouve même si raw reste bloqué.
     if ('caches' in window) { const cl = r.clone(); caches.open('apt-runtime').then(c => c.put(this.base + path, cl)).catch(() => { }); }
     return r;
+  },
+  // Sur l'iPhone d'Antoine, raw.githubusercontent.com ne répond pas (constaté le 2026-12-28/29) : on s'en souvient pour l'audio.
+  rawDown: localStorage.getItem('apt.rawDown') === '1',
+  setRawDown(v) { this.rawDown = v; try { localStorage.setItem('apt.rawDown', v ? '1' : '0'); } catch { } },
+  // Audio d'une édition, en copie locale : cache hors ligne d'abord, sinon raw (si joignable) puis l'API GitHub.
+  async audioBlob(url) {
+    if ('caches' in window) { const h = await caches.open('apt-runtime').then(c => c.match(url)).catch(() => null); if (h) return h.blob(); }
+    const r = await this.get(url.slice(this.base.length), true);
+    return r.blob();
   },
   async refresh(force) {
     // Une recherche restée bloquée plus d'une minute (appli endormie par iOS) ne doit pas empêcher la suivante.
@@ -592,11 +602,13 @@ const Speaker = {
   }
 };
 
+// Un court silence (WAV) pour débloquer la lecture d'iOS pendant le toucher.
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 const Player = {
   el: new Audio(), id: null, title: '', url: null, blob: null, rate: 1, stale: false, resumeAt: null, lastDur: 0, tries: 0,
   init() {
     this.el.preload = 'auto';
-    this.el.addEventListener('ended', () => { const id = this.id; this.syncSession(); Store.save('player', null); UI.refresh(); if (id) this.finished(id); });
+    this.el.addEventListener('ended', () => { if (this.silent) return; const id = this.id; this.syncSession(); Store.save('player', null); UI.refresh(); if (id) this.finished(id); });
     ['play', 'pause', 'seeked', 'ratechange'].forEach(ev => this.el.addEventListener(ev, () => this.syncSession()));
     ['play', 'pause'].forEach(ev => this.el.addEventListener(ev, () => UI.refresh()));
     // Position demandée avant que la piste soit prête : on l'applique dès que possible.
@@ -631,8 +643,9 @@ const Player = {
   },
   load(id, title, url) {
     this.tries++; this.resumeAt = null; this.lastDur = 0;
-    this.id = id; this.title = title; this.url = url; this.stale = false;
+    this.id = id; this.title = title; this.url = url; this.stale = false; this.error = null; this.wantPlay = false;
     if (this.blob) { URL.revokeObjectURL(this.blob); this.blob = null; }
+    if (url.startsWith(Journal.base)) { this.loadJournal(url); this.setMeta(title); return; }
     this.el.src = url; this.el.playbackRate = this.rate;
     // Copie en mémoire : la relance ne dépend plus du réseau.
     fetch(url).then(r => r.ok ? r.blob() : null).then(b => { 
@@ -641,7 +654,29 @@ const Player = {
       // iOS n'a pas pu lire la durée ou se déplacer dans la piste en ligne : on passe à la copie.
       if (this.el.readyState >= 1 && !this.seekable) this.swap(this.position);
     }).catch(() => { });
+    this.setMeta(title);
+  },
+  setMeta(title) {
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title, artist: 'Anglais PT', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+  },
+  // Journal : l'audio est d'abord téléchargé en entier (raw.githubusercontent peut être injoignable, l'API GitHub prend le relais),
+  // puis lu depuis la copie en mémoire. Avant, le lecteur restait à 0:00 sur l'iPhone, bouton pause affiché.
+  loadJournal(url) {
+    this.loading = true; this.el.removeAttribute('src'); UI.refresh();
+    Journal.audioBlob(url).then(b => {
+      if (this.url !== url) return;
+      this.blob = URL.createObjectURL(b);
+      const t = this.resumeAt; this.el.src = this.blob; this.el.load(); this.el.playbackRate = this.rate;
+      if (t !== null) this.resumeAt = t;
+      this.loading = false;
+      if (this.wantPlay) { this.wantPlay = false; this.el.play().catch(e => { if (e.name !== 'AbortError') UI.alert("L'audio n'a pas pu démarrer : " + e.message); }); }
+      UI.refresh();
+    }).catch(() => {
+      if (this.url !== url) return;
+      this.loading = false; this.wantPlay = false; this.el.pause();
+      this.error = "L'audio du journal n'a pas pu être téléchargé. Vérifie ta connexion et réessaie.";
+      UI.refresh();
+    });
   },
   reload() { this.swap(this.el.ended ? 0 : this.position); },
   // Recharge la piste (copie en mémoire si elle est prête) à la position donnée, sans changer lecture/pause.
@@ -655,6 +690,13 @@ const Player = {
   get seekable() { return isFinite(this.el.duration) && this.el.duration > 0 && this.el.seekable.length > 0 && this.el.seekable.end(this.el.seekable.length - 1) > this.el.duration - 2; },
   play(retry = true) {
     if (!this.id) return;
+    // Audio du journal pas encore prêt : on « débloque » le lecteur pendant le toucher (exigence d'iOS) avec un silence, puis on lance dès que la copie arrive.
+    if (this.url && this.url.startsWith(Journal.base) && !this.blob) {
+      if (this.error) { this.load(this.id, this.title, this.url); }
+      this.wantPlay = true; Speaker.el.pause(); setAudioSession('playback');
+      this.el.src = SILENT; this.el.play().catch(() => { }); UI.refresh();
+      return;
+    }
     Speaker.el.pause(); setAudioSession('playback');
     if (this.stale) this.reload();
     this.el.playbackRate = this.rate;
@@ -669,11 +711,12 @@ const Player = {
   },
   toggle(id, title, url) {
     if (id && this.id !== id) this.load(id, title, url);
-    if (this.el.paused) this.play(); else this.pause();
+    if (this.wantPlay) this.pause(); else if (this.el.paused || this.silent) this.play(); else this.pause();
   },
-  pause() { this.tries++; this.el.pause(); },
+  pause() { this.tries++; this.wantPlay = false; this.el.pause(); },
+  get silent() { return (this.el.src || '').startsWith('data:'); },
   pauseForVoice() { this.pause(); },
-  get playing() { return !this.el.paused && !!this.id; },
+  get playing() { return !!this.id && (this.wantPlay || (!this.el.paused && !this.silent)); },
   get position() { return this.resumeAt !== null ? this.resumeAt : (this.el.currentTime || 0); },
   get duration() { return isFinite(this.el.duration) && this.el.duration > 0 ? this.el.duration : this.lastDur; },
   seek(t) {

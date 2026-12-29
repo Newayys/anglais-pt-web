@@ -115,12 +115,12 @@ const UI = {
       const pos = isCur ? Player.position : 0, dur = isCur ? Player.duration : 0;
       const s = el.querySelector('.scrub'); if (s) this.paintScrub(s, isCur, pos, dur);
       const t = el.querySelector('.pl-pos'); if (t) t.textContent = fmtTime(this.scrub && this.scrub.el === s ? this.scrub.f * dur : pos);
-      const d = el.querySelector('.pl-dur'); if (d) d.textContent = dur ? '-' + fmtTime(dur - (this.scrub && this.scrub.el === s ? this.scrub.f * dur : pos)) : '';
+      const d = el.querySelector('.pl-dur'); if (d) d.textContent = isCur && Player.error ? Player.error : isCur && Player.loading ? 'Chargement de l\'audio…' : dur ? '-' + fmtTime(dur - (this.scrub && this.scrub.el === s ? this.scrub.f * dur : pos)) : '';
       const b = el.querySelector('.pl-main'); if (b) { const h = isCur && Player.playing ? Icons.pause : Icons.play; if (b.dataset.st !== h.length + '' + (isCur && Player.playing)) { b.innerHTML = h; b.dataset.st = h.length + '' + (isCur && Player.playing); } }
       const rate = el.querySelector('.pl-rate'); if (rate) rate.textContent = '×' + String(Player.rate).replace('.', ',');
     }
     const ms = $('#mini .scrub'); if (ms) this.paintScrub(ms, !!Player.id, Player.position, Player.duration);
-    const mt = document.querySelector('[data-live-mini-t]'); if (mt) mt.textContent = fmtTime(this.scrub && this.scrub.el === ms ? this.scrub.f * Player.duration : Player.position);
+    const mt = document.querySelector('[data-live-mini-t]'); if (mt) mt.textContent = Player.error ? '⚠︎' : Player.loading ? '…' : fmtTime(this.scrub && this.scrub.el === ms ? this.scrub.f * Player.duration : Player.position);
   },
   paintScrub(s, on, pos, dur) {
     const f = this.scrub && this.scrub.el === s ? this.scrub.f : (dur ? clamp(pos / dur, 0, 1) : 0);

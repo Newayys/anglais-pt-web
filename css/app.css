@@ -325,3 +325,4 @@ svg.creature { overflow: visible; }
 .sheet-group .sheet-btn + .sheet-btn { border-top: .5px solid var(--sep); }
 .sheet-btn.danger { color: #ff3b30; }
 .sheet-btn.cancel { margin-top: 8px; border-radius: 14px; background: var(--card); font-weight: 700; }
+.pl-dur { text-align: right; margin-left: 12px; }
